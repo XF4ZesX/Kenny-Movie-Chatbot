@@ -1,0 +1,15 @@
+# Python virtual environment
+venv/
+
+# Secrets — never commit these!
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Dataset (large file — download separately from Kaggle)
+data/*.csv

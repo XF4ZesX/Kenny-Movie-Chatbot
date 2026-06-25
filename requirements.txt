@@ -1,0 +1,6 @@
+pandas
+numpy
+scikit-learn
+flask
+line-bot-sdk
+python-dotenv
