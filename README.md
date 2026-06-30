@@ -44,11 +44,14 @@ You (on LINE) → LINE servers → ngrok tunnel → Flask server (app.py)
 AI Movie recommendation/
 ├── app.py              # Flask server + LINE webhook
 ├── recommender.py      # KNN recommendation logic
+├── evaluate.py         # measure + tune the recommender (precision@k)
+├── classifier.py       # bonus: Naive Bayes genre classifier
 ├── preview_data.py     # Quick dataset preview script
 ├── data/
 │   └── tmdb_5000_movies.csv   # dataset (download from Kaggle)
 ├── notebooks/
-│   └── explore.ipynb   # step-by-step ML walkthrough
+│   ├── explore.ipynb      # step-by-step ML walkthrough
+│   └── evaluation.ipynb   # evaluation, tuning & the classifier
 ├── .env                # LINE secrets (NOT committed)
 ├── .gitignore
 ├── requirements.txt
@@ -119,7 +122,35 @@ Send the bot:
 python recommender.py     # runs a built-in self-test
 ```
 
+## Evaluate & tune the recommender (Model Evaluation lecture)
+```bash
+python evaluate.py        # precision@k experiments + before/after tuning
+```
+Measures the recommender with **precision@k** (a recommendation counts as
+relevant if it shares a genre with the query movie) and compares settings
+(CountVectorizer vs TF-IDF, distance metric, unigrams vs bigrams, feature
+weighting). Tuning the settings this way improved precision@5 from ~0.77 to
+~0.97. The current `recommender.py` uses the tuned config (weighted features +
+bigrams).
+
+> Caveat: genres are part of the features, so this proxy rewards genre overlap.
+> It's a simple, explainable signal that's useful for *comparing* configurations.
+
+## Bonus: predict genre from plot (Naive Bayes — NLP lecture)
+```bash
+python classifier.py      # TF-IDF -> Naive Bayes text classifier
+```
+A different algorithm doing a different job: predict a movie's primary genre
+from its plot text. Evaluated with train/test split, cross-validation,
+precision/recall/F1, and a confusion matrix. It beats the majority-class
+baseline (~0.48 vs ~0.29) and the confusion matrix shows the class-imbalance
+effect (rare genres are hard) — a good illustration of why accuracy alone is
+misleading.
+
 ## Notes / limitations
 - The dataset is from ~2017, so newer movies (e.g. *Green Book*, 2018) aren't
   included.
 - Movie titles must match the dataset (matching is case-insensitive).
+- The recommender is **content-based** (matches shared words). Capturing *meaning*
+  (e.g. synonyms) would need word embeddings, and personalization would need
+  collaborative filtering — both beyond the current scope.

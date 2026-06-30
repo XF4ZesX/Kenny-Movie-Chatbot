@@ -110,8 +110,11 @@ bot. Press **Ctrl+C** in that window to stop, or run `./stop.sh`.
 | File | What it does |
 |------|--------------|
 | `app.py` | Flask web server + LINE webhook (the "receptionist") |
-| `recommender.py` | The KNN recommendation brain |
+| `recommender.py` | The KNN recommendation brain (now tuned) |
+| `evaluate.py` | Measures + tunes the recommender (precision@k) |
+| `classifier.py` | Bonus: Naive Bayes genre classifier |
 | `notebooks/explore.ipynb` | Step-by-step ML walkthrough |
+| `notebooks/evaluation.ipynb` | Evaluation, tuning & the classifier |
 | `data/tmdb_5000_movies.csv` | The movie dataset |
 | `.env` | LINE secret keys (private) |
 | `requirements.txt` | List of Python libraries |
@@ -121,9 +124,32 @@ bot. Press **Ctrl+C** in that window to stop, or run `./stop.sh`.
 
 ---
 
+## 📈 Day 2 — Evaluation, tuning & a bonus classifier
+
+Made the AI part rigorous, staying inside the course syllabus (kNN, NLP/TF-IDF,
+Model Evaluation lectures).
+
+- **Evaluated** the recommender with **precision@k** (`evaluate.py`) — a
+  recommendation counts as relevant if it shares a genre with the query movie.
+- **Tuned** it by *measuring* instead of guessing: compared CountVectorizer vs
+  TF-IDF, distance metrics, unigrams vs bigrams, and feature weighting. Applied
+  the winners (weighted features + bigrams) to `recommender.py`, which raised
+  precision@5 from ~0.77 to ~0.97 and also fixed weak cases (e.g. "Inception"
+  now returns proper sci-fi).
+  - Honest caveat: genres are part of the features, so the metric rewards genre
+    overlap — good for comparing configs, not a perfect "human likes it" score.
+- **Bonus classifier** (`classifier.py`): a Naive Bayes model that predicts a
+  movie's genre from its plot (TF-IDF → Naive Bayes). Evaluated with train/test
+  split, 5-fold cross-validation, precision/recall/F1, and a confusion matrix.
+  Accuracy ~0.48 vs ~0.29 majority baseline; the confusion matrix shows the
+  class-imbalance effect — a textbook example of why accuracy alone misleads.
+- Both are written up in `notebooks/evaluation.ipynb` for the presentation.
+
+---
+
 ## 💡 Optional next steps (not required — project already works)
 
 1. **Flex Messages with movie posters** — replace the plain text list with fancy
    cards showing posters and ratings (most impressive demo upgrade).
 2. **"Did you mean…?" suggestions** — handle misspelled titles.
-3. **Presentation slides** — explain TF-IDF + KNN with the screenshots.
+3. **Presentation slides** — explain TF-IDF + KNN + evaluation with the screenshots.

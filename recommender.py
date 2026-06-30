@@ -68,9 +68,12 @@ def _build_model():
 
     # --- 4. Build one combined text "fingerprint" per movie ------------
     #     genres + keywords + plot, all lowercased.
+    #     TUNED (see evaluate.py): we repeat genres x3 and keywords x2 so the
+    #     clean, structured signal counts more than the noisy plot text. This
+    #     measurably raised our precision@5 on the genre-overlap metric.
     df["tags"] = (
-        df["genres_clean"] + " "
-        + df["keywords_clean"] + " "
+        (df["genres_clean"] + " ") * 3
+        + (df["keywords_clean"] + " ") * 2
         + df["overview"]
     ).str.lower()
 
@@ -79,7 +82,11 @@ def _build_model():
     #     less weight (better matches than plain word-counting).
     #     stop_words='english' drops filler words like "the", "and".
     #     max_features=5000 keeps the 5000 most useful words (manageable size).
-    vectorizer = TfidfVectorizer(max_features=5000, stop_words="english")
+    #     ngram_range=(1,2) also captures two-word phrases (e.g. "science fiction").
+    #     These settings were chosen by measuring, not guessing (see evaluate.py).
+    vectorizer = TfidfVectorizer(
+        max_features=5000, stop_words="english", ngram_range=(1, 2)
+    )
     matrix = vectorizer.fit_transform(df["tags"])    # shape: (movies, words)
 
     # --- 6. Train KNN with cosine similarity ---------------------------
