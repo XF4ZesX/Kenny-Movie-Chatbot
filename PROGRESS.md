@@ -109,22 +109,28 @@ bot. Press **Ctrl+C** in that window to stop, or run `./stop.sh`.
 
 | File | What it does |
 |------|--------------|
-| `app.py` | Flask web server + LINE webhook (the "receptionist") |
-| `recommender.py` | The KNN recommendation brain (now tuned) |
-| `evaluate.py` | Measures + tunes the recommender (precision@k) |
-| `classifier.py` | Bonus: Naive Bayes genre classifier |
-| `notebooks/explore.ipynb` | Step-by-step ML walkthrough |
-| `notebooks/evaluation.ipynb` | Evaluation, tuning & the classifier |
-| `data/tmdb_5000_movies.csv` | The movie dataset |
+| `app.py` | Flask + LINE webhook; hybrid logic + commands |
+| `recommender.py` | Content-based (TF-IDF + kNN) + fuzzy title lookup |
+| `collaborative.py` | Uses the trained CF table (`cf_model.pkl`) |
+| `train_cf.py` | Builds `cf_model.pkl` from MovieLens (run once) |
+| `evaluate.py` | Precision/recall of the recommender vs a popularity baseline |
+| `preferences.py` | Per-user like/dislike storage |
+| `cf_model.pkl` | Trained collaborative-filtering table (generated) |
+| `data/` | `tmdb_5000_movies.csv` (content) + `movielens/` (ratings) |
+| `user_data/` | Per-user profiles (generated at runtime) |
+| `notebooks/explore.ipynb` | Content-based walkthrough |
 | `.env` | LINE secret keys (private) |
 | `requirements.txt` | List of Python libraries |
 | `start.sh` / `stop.sh` | One-command start / stop |
 | `README.md` | Full setup & run guide |
-| `preview_data.py` | Quick dataset preview script |
 
 ---
 
 ## 📈 Day 2 — Evaluation, tuning & a bonus classifier
+
+> Note: the tuning result below still lives in `recommender.py`. The Day-2
+> `classifier.py` was removed in Day 3's cleanup, and `evaluate.py` was rewritten
+> to evaluate the new hybrid recommender (see Day 3).
 
 Made the AI part rigorous, staying inside the course syllabus (kNN, NLP/TF-IDF,
 Model Evaluation lectures).
@@ -147,9 +153,55 @@ Model Evaluation lectures).
 
 ---
 
-## 💡 Optional next steps (not required — project already works)
+## 🚀 Day 3 — Pivot to a personalized hybrid recommender
 
-1. **Flex Messages with movie posters** — replace the plain text list with fancy
-   cards showing posters and ratings (most impressive demo upgrade).
-2. **"Did you mean…?" suggestions** — handle misspelled titles.
-3. **Presentation slides** — explain TF-IDF + KNN + evaluation with the screenshots.
+Professor's feedback: it must be **"AI learning, not automation"** — the bot has
+to *learn each user's taste* (each user different), and use a pre-trained ratings
+database ("if you like X you'll like Y"). So we upgraded from a single
+content-based recommender to a **hybrid**:
+
+- **Collaborative filtering** — `train_cf.py` builds an item-item kNN table from
+  **MovieLens** ratings → `cf_model.pkl` ("users who liked X also liked Y"),
+  used via `collaborative.py`. This is the "trained database".
+- **Personalization** — `preferences.py` stores each user's likes/dislikes; the
+  bot combines their *whole profile*, so two users who both like *Inception* get
+  **different** recommendations (verified).
+- **Genre profile (collaborative + categories)** — the bot learns which genres a
+  user likes (from their liked/disliked movies *and* from genres they type, which
+  are saved to their profile) and blends that genre taste into the collaborative
+  ranking. Typed genres are interleaved into recommendations so they actually
+  appear (not just re-ranked); `profile` / `recommend` show the user's top genres.
+- **Everything personalized** — typing a movie name is treated as a like (learns
+  every time), and typing a genre gives picks in that genre tuned to the user
+  (popular only as a cold-start fallback). Removed the old non-personalized
+  "movies similar to X" lookup so no input returns a fixed answer for everyone.
+- **Watched tracking** — `watched <movie>` marks a film as seen (never
+  recommended again) and asks *"did you like it?"* (👍/👎/⏭️ buttons) to keep
+  learning. Invalid inputs (unknown/empty titles) are handled with clear messages.
+- **New bot commands** — `ชอบ` / `ไม่ชอบ` / `แนะนำ` / `โปรไฟล์` / `ล้าง`, plus fuzzy
+  title matching and genre browsing.
+- **Cleanup (compact + clean)** — removed unused files (`preview_data.py`,
+  40MB unused credits CSV, the reference neural-CF notebook, and the content-era
+  `evaluate.py` / `classifier.py` / `evaluation.ipynb`) and dead functions.
+
+## 📊 Evaluation result (`evaluate.py`)
+
+Leave-some-out, no data leakage (CF built on the train split only), precision/recall
+vs a popularity baseline, on ~568 MovieLens users:
+
+| Model | precision@10 | recall@10 |
+|---|---|---|
+| **Personalized (ours)** | **0.150** | **0.195** |
+| Popularity baseline (no learning) | 0.112 | 0.128 |
+
+The personalized model beats the non-personalized baseline by **~+34%** on
+precision → learning each user's taste genuinely helps = **AI learning, not
+automation** (the professor's requirement, now backed by a number).
+
+## 💡 Optional next steps
+
+1. **Flex Messages with posters** — fancy cards instead of plain text.
+2. **English UI + Quick Reply buttons** — done ✅ (bot replies in English with
+   tappable buttons; accepts many phrasings).
+3. **Presentation slides** — content vs collaborative vs personalization + the
+   evaluation numbers.

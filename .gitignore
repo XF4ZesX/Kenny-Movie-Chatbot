@@ -13,3 +13,8 @@ __pycache__/
 
 # Dataset (large file — download separately from Kaggle)
 data/*.csv
+
+# Generated / runtime files
+cf_model.pkl
+user_data/
+data/movielens/

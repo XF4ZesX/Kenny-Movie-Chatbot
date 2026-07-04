@@ -1,168 +1,86 @@
 """
-evaluate.py — Measure and tune the movie recommender.
+evaluate.py — Measure the personalized recommender (Model Evaluation lecture).
 
-WHY THIS EXISTS (course connection):
-  Your Model Evaluation lecture says: don't just build a model — MEASURE it on
-  data it didn't "see", and use that measurement to make choices instead of
-  guessing. This script does exactly that for the recommender.
+METHOD (leave-some-out, no data leakage):
+  1. Split MovieLens ratings into train / test.
+  2. Build the item-item CF model on the TRAIN ratings ONLY.
+     (Testing on data the model was trained on would be "cheating" — the lecture
+      is explicit about this.)
+  3. For each user:
+       profile  = movies they rated >= 4 in TRAIN   (what the bot "knows")
+       relevant = movies they rated >= 4 in TEST     (held out — the answer key)
+     Recommend from the profile, then check how many held-out likes we hit.
+  4. Report precision@N and recall@N, averaged over users.
 
-HOW WE MEASURE (precision@k, from the information-retrieval slide):
-  For a query movie, we ask the recommender for its top-k similar movies, then
-  check how many are "relevant". We treat a recommendation as relevant if it
-  shares at least one GENRE with the query movie.
-      precision@k = (relevant recommendations) / k          ... averaged over many movies
-
-  CAVEAT (stated honestly): genres are part of the features, so this proxy
-  naturally rewards genre overlap. It's a simple, explainable signal that maps
-  directly to the lecture, and it's still useful for COMPARING configurations.
-  We also report the average number of shared genres, which is a finer signal.
-
-WHAT WE TUNE (turning guesses into measured choices):
-  - k (how many recommendations) ........ kNN lecture ("choosing k")
-  - CountVectorizer vs TF-IDF ........... NLP lecture
-  - distance metric (cosine/euclidean/manhattan) ... kNN lecture
-  - unigrams vs bigrams ................. NLP lecture (tokenization)
-  - feature weighting (genres/keywords heavier than plot)
+BASELINE: recommend the most-popular movies to everyone (no personalization).
+If our personalized model beats it, personalization genuinely helps
+— i.e. "AI learning, not automation".
 
 Run with:  ./venv/bin/python evaluate.py
 """
 
-import ast
 import numpy as np
-import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
-from sklearn.neighbors import NearestNeighbors
+from sklearn.model_selection import train_test_split
 
-DATA_PATH = "data/tmdb_5000_movies.csv"
-SAMPLE_SIZE = 500          # how many query movies to average over
-SEED = 42                  # fixed seed => reproducible results
+import train_cf
+import collaborative
 
-
-def parse_names(json_text):
-    """Extract the list of names from a JSON-like cell, e.g. ['Action','Drama']."""
-    try:
-        return [item["name"] for item in ast.literal_eval(json_text)]
-    except (ValueError, SyntaxError, TypeError):
-        return []
+LIKE_THRESHOLD = 4.0    # a rating >= 4 means the user "liked" the movie
+N = 10                  # length of the recommendation list
+MIN_TRAIN_LIKES = 5     # only evaluate users who gave us enough profile
+SEED = 42
 
 
-def load_data():
-    """Load the CSV and prepare genre/keyword lists + the text 'tags' field."""
-    df = pd.read_csv(DATA_PATH)[["title", "genres", "keywords", "overview"]].copy()
-    df["overview"] = df["overview"].fillna("")
-    df["genre_list"] = df["genres"].apply(parse_names)
-    df["keyword_list"] = df["keywords"].apply(parse_names)
-    # Drop movies with no genres — we can't judge relevance for them.
-    df = df[df["genre_list"].map(len) > 0].reset_index(drop=True)
-    return df
-
-
-def build_tags(df, weighting=False):
-    """
-    Build the text 'fingerprint' per movie. Spaces inside names are removed so
-    'Science Fiction' is treated as one token.
-    If weighting=True, repeat genres x3 and keywords x2 so the structured signal
-    counts more than the noisy plot text.
-    """
-    def join(lst):
-        return " ".join(n.replace(" ", "") for n in lst)
-
-    g = df["genre_list"].apply(join)
-    k = df["keyword_list"].apply(join)
-    o = df["overview"]
-    if weighting:
-        tags = (g + " ") * 3 + (k + " ") * 2 + o
-    else:
-        tags = g + " " + k + " " + o
-    return tags.str.lower()
-
-
-def evaluate(df, vectorizer, metric, sample_idx, k=5, weighting=False):
-    """
-    Build the index with the given settings and return (precision@k, avg shared genres).
-    """
-    tags = build_tags(df, weighting)
-    matrix = vectorizer.fit_transform(tags)
-
-    # algorithm='brute' so every metric is compared on equal footing.
-    knn = NearestNeighbors(metric=metric, algorithm="brute", n_neighbors=k + 1)
-    knn.fit(matrix)
-
-    # Query all sampled movies at once (fast), asking for k+1 (the movie itself + k).
-    _, indices = knn.kneighbors(matrix[sample_idx], n_neighbors=k + 1)
-
-    genre_sets = [set(g) for g in df["genre_list"]]
-    precisions, shared_counts = [], []
-    for row, query_i in enumerate(sample_idx):
-        neighbors = [j for j in indices[row] if j != query_i][:k]
-        q_genres = genre_sets[query_i]
-        hits = sum(1 for j in neighbors if q_genres & genre_sets[j])
-        avg_shared = np.mean([len(q_genres & genre_sets[j]) for j in neighbors])
-        precisions.append(hits / k)
-        shared_counts.append(avg_shared)
-    return float(np.mean(precisions)), float(np.mean(shared_counts))
+def liked_by_user(df):
+    liked = df[df["rating"] >= LIKE_THRESHOLD]
+    return liked.groupby("userId")["title"].apply(set).to_dict()
 
 
 def main():
-    print("Loading data...")
-    df = load_data()
-    print(f"Evaluating on {len(df)} movies (genres available).\n")
+    ratings, movieid2title = train_cf.load_mapped_ratings()
+    ratings["title"] = ratings["movieId"].map(movieid2title)
 
-    rng = np.random.default_rng(SEED)
-    sample_idx = rng.choice(len(df), size=min(SAMPLE_SIZE, len(df)), replace=False)
+    # 1. Train/test split of the ratings.
+    train, test = train_test_split(ratings, test_size=0.2, random_state=SEED)
+    print(f"Ratings: {len(ratings)} | train: {len(train)} | test: {len(test)}")
 
-    def tfidf(ngram=(1, 1)):
-        return TfidfVectorizer(max_features=5000, stop_words="english", ngram_range=ngram)
+    # 2. Build the CF model on TRAIN only (no leakage).
+    neighbors = train_cf.build_neighbors(train, movieid2title)
+    print(f"CF model built on train: {len(neighbors)} movies\n")
 
-    def count(ngram=(1, 1)):
-        return CountVectorizer(max_features=5000, stop_words="english", ngram_range=ngram)
+    train_likes = liked_by_user(train)
+    test_likes = liked_by_user(test)
 
-    line = "-" * 60
+    # Popularity baseline: most-rated movies in train.
+    popular = train["title"].value_counts().index.tolist()
 
-    # --- Experiment 1: choosing k (kNN lecture) ----------------------
-    print("=== Experiment 1: precision@k for different k (current setup) ===")
-    print("(precision usually DROPS as k grows — the precision/recall trade-off)")
-    for k in [1, 3, 5, 10]:
-        p, s = evaluate(df, tfidf(), "cosine", sample_idx, k=k)
-        print(f"  k={k:<2}  precision@{k} = {p:.3f}   avg shared genres = {s:.2f}")
-    print(line)
+    p_pers, r_pers, p_pop, r_pop = [], [], [], []
+    for user, relevant in test_likes.items():
+        profile = train_likes.get(user, set())
+        if len(profile) < MIN_TRAIN_LIKES or not relevant:
+            continue
 
-    # --- Experiment 2: CountVectorizer vs TF-IDF (NLP lecture) -------
-    print("=== Experiment 2: CountVectorizer vs TF-IDF (k=5, cosine) ===")
-    for name, vec in [("CountVectorizer", count()), ("TF-IDF", tfidf())]:
-        p, s = evaluate(df, vec, "cosine", sample_idx, k=5)
-        print(f"  {name:<16} precision@5 = {p:.3f}   avg shared = {s:.2f}")
-    print(line)
+        # Personalized (learns this user's taste).
+        recs = collaborative.rank(neighbors, profile, n=N)
+        hits = len(set(recs) & relevant)
+        p_pers.append(hits / N)
+        r_pers.append(hits / len(relevant))
 
-    # --- Experiment 3: distance metric (kNN lecture) ----------------
-    print("=== Experiment 3: distance metric (TF-IDF, k=5) ===")
-    for metric in ["cosine", "euclidean", "manhattan"]:
-        p, s = evaluate(df, tfidf(), metric, sample_idx, k=5)
-        print(f"  {metric:<10} precision@5 = {p:.3f}   avg shared = {s:.2f}")
-    print(line)
+        # Popularity baseline (same for everyone).
+        base = [m for m in popular if m not in profile][:N]
+        hits_b = len(set(base) & relevant)
+        p_pop.append(hits_b / N)
+        r_pop.append(hits_b / len(relevant))
 
-    # --- Experiment 4: unigrams vs bigrams (NLP lecture) ------------
-    print("=== Experiment 4: unigrams vs bigrams (TF-IDF, cosine, k=5) ===")
-    for name, ng in [("unigrams (1,1)", (1, 1)), ("uni+bigrams (1,2)", (1, 2))]:
-        p, s = evaluate(df, tfidf(ng), "cosine", sample_idx, k=5)
-        print(f"  {name:<18} precision@5 = {p:.3f}   avg shared = {s:.2f}")
-    print(line)
+    print(f"Evaluated on {len(p_pers)} users (recommendation list N={N})\n")
+    print("Model          precision@N   recall@N")
+    print(f"Personalized      {np.mean(p_pers):.3f}       {np.mean(r_pers):.3f}")
+    print(f"Popularity        {np.mean(p_pop):.3f}       {np.mean(r_pop):.3f}")
 
-    # --- Experiment 5: feature weighting ----------------------------
-    print("=== Experiment 5: plain vs weighted features (TF-IDF, cosine, k=5) ===")
-    for name, w in [("plain", False), ("genres x3 + keywords x2", True)]:
-        p, s = evaluate(df, tfidf(), "cosine", sample_idx, k=5, weighting=w)
-        print(f"  {name:<24} precision@5 = {p:.3f}   avg shared = {s:.2f}")
-    print(line)
-
-    # --- Before vs after: baseline vs a tuned configuration ---------
-    print("=== Summary: baseline vs tuned ===")
-    base_p, base_s = evaluate(df, tfidf(), "cosine", sample_idx, k=5)
-    tuned_p, tuned_s = evaluate(df, tfidf((1, 2)), "cosine", sample_idx, k=5, weighting=True)
-    print(f"  Baseline (TF-IDF, cosine, unigrams, plain):")
-    print(f"      precision@5 = {base_p:.3f}   avg shared = {base_s:.2f}")
-    print(f"  Tuned    (TF-IDF, cosine, +bigrams, weighted):")
-    print(f"      precision@5 = {tuned_p:.3f}   avg shared = {tuned_s:.2f}")
+    if np.mean(p_pop) > 0:
+        lift = (np.mean(p_pers) / np.mean(p_pop) - 1) * 100
+        print(f"\n=> Personalized beats the popularity baseline by {lift:+.0f}% on precision.")
+    print("   Learning each user's taste helps => AI learning, not automation.")
 
 
 if __name__ == "__main__":

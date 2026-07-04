@@ -1,76 +1,83 @@
-# 🎬 AI Movie Recommendation Chatbot (LINE)
+# 🎬 Personalized Movie Recommendation Chatbot (LINE)
 
-A movie recommendation chatbot for the **LINE** messaging app. Send it a movie
-title or a genre, and it replies with 5 similar movies — powered by a
-**K-Nearest Neighbors (KNN)** machine-learning model.
+A LINE chatbot that **learns each user's taste** and gives personalized movie
+recommendations. It combines three techniques ("three brains"):
+
+1. **Content-based** (TF-IDF + kNN) — movies similar in genre/keywords/plot.
+2. **Collaborative filtering** (item-item kNN on MovieLens) — "users who liked X
+   also liked Y", learned from real ratings.
+3. **Personalization** — combines each user's own like/dislike history **and the
+   genres they tend to like** (a per-user genre profile), so two users who both
+   like *Inception* get **different** recommendations.
+
+> Goal: real **AI that learns from the user**, not a fixed lookup table.
 
 ## How it works
 
 ```
-You (on LINE) → LINE servers → ngrok tunnel → Flask server (app.py)
-                                                     ↓
-                                          recommender.py (KNN model)
-                                                     ↓
-                                      reply: top 5 similar movies 🎬
+You (LINE) → LINE servers → ngrok → Flask (app.py)
+                                        ↓
+        preferences.py  ←→  recommender.py (content)  +  collaborative.py (CF)
+                                        ↓
+                        personalized reply, per user 🎯
 ```
 
-1. You send a message (e.g. "Inception" or "Action") to the LINE bot.
-2. LINE forwards it to our Flask webhook (`app.py`).
-3. The KNN model (`recommender.py`) finds the most similar movies.
-4. The bot replies with a numbered list.
+## The three brains
+
+| Brain | File | Learns from | Used when |
+|------|------|-------------|-----------|
+| Content-based | `recommender.py` | movie genres/keywords/plot (TMDB) | new user (cold start), fallback |
+| Collaborative | `collaborative.py` + `cf_model.pkl` | real user ratings (MovieLens) | everyone |
+| Personalization | `preferences.py` + `app.py` | this user's likes/dislikes + genre taste | once the user gives feedback |
+
+## Commands (what a user can send)
+
+| Message | The bot does |
+|---|---|
+| `ชอบ <หนัง>` / `like <movie>` | remember they like it |
+| `ไม่ชอบ <หนัง>` / `dislike <movie>` | remember they dislike it |
+| `ดูแล้ว <หนัง>` / `watched <movie>` | mark as seen (asks if you liked it); never recommended again |
+| `แนะนำ` / `recommend` | personalized picks from their profile |
+| `โปรไฟล์` / `profile` | show what the bot learned |
+| `ล้าง` / `reset` | forget their profile |
+| `<ชื่อหนัง>` | treat it as a like → personalized picks for you |
+| `<แนว เช่น Action>` | picks in that genre tuned to you (popular if you're new) |
+
+Typos are handled with fuzzy matching (`intersteller` → `Interstellar`).
 
 ## Tech stack
 
 | Part | Tool |
 |------|------|
 | Language | Python 3.10+ |
-| Machine learning | scikit-learn (TF-IDF + KNN), pandas, numpy |
+| ML | scikit-learn (TF-IDF + kNN), pandas, numpy, scipy |
 | Web server | Flask |
 | Bot platform | LINE Messaging API (`line-bot-sdk`) |
 | Local tunnel | ngrok |
-| Dataset | [TMDB 5000 Movies](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata) |
-
-## How the recommender works (the ML part)
-
-1. **Build a "tags" text** for each movie = its genres + keywords + plot overview.
-2. **Vectorize** that text with **TF-IDF** (turns words into numbers; rare,
-   distinctive words count more than common ones).
-3. **KNN with cosine similarity** finds the movies whose number-vectors point
-   in the most similar direction (smallest angle = most alike).
+| Datasets | [TMDB 5000 Movies](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata) (content) + [MovieLens ml-latest-small](https://grouplens.org/datasets/movielens/) (ratings) |
 
 ## Project structure
 
 ```
 AI Movie recommendation/
-├── app.py              # Flask server + LINE webhook
-├── recommender.py      # KNN recommendation logic
-├── evaluate.py         # measure + tune the recommender (precision@k)
-├── classifier.py       # bonus: Naive Bayes genre classifier
-├── preview_data.py     # Quick dataset preview script
+├── app.py              # Flask + LINE webhook, hybrid logic, commands
+├── recommender.py      # content-based (TF-IDF + kNN) + fuzzy title lookup
+├── collaborative.py    # uses the trained CF table (cf_model.pkl)
+├── train_cf.py         # builds cf_model.pkl from MovieLens (run once)
+├── evaluate.py         # precision/recall vs a popularity baseline
+├── preferences.py      # per-user like/dislike storage
+├── cf_model.pkl        # trained collaborative-filtering table (generated)
 ├── data/
-│   └── tmdb_5000_movies.csv   # dataset (download from Kaggle)
+│   ├── tmdb_5000_movies.csv       # content dataset (Kaggle)
+│   └── movielens/ml-latest-small/ # ratings dataset (GroupLens)
+├── user_data/          # per-user profiles (generated at runtime)
 ├── notebooks/
-│   ├── explore.ipynb      # step-by-step ML walkthrough
-│   └── evaluation.ipynb   # evaluation, tuning & the classifier
-├── .env                # LINE secrets (NOT committed)
-├── .gitignore
-├── requirements.txt
-└── README.md
+│   └── explore.ipynb   # content-based walkthrough
+├── start.sh / stop.sh  # one-command start / stop
+├── .env  .gitignore  requirements.txt  README.md  PROGRESS.md
 ```
 
-## Quick start (the easy way)
-
-Once everything below is set up the first time, you can start and stop the bot
-with one command each:
-
-```bash
-./start.sh    # starts Flask + ngrok, prints the Webhook URL to paste into LINE
-./stop.sh     # stops everything
-```
-Press `Ctrl+C` in the `start.sh` window to stop it too. Each time you start,
-copy whatever Webhook URL it prints into the LINE console and click Verify.
-
-## Setup & run (manual, step by step)
+## Setup & run
 
 ### 1. Install dependencies
 ```bash
@@ -79,78 +86,62 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Get the dataset
-Download [TMDB 5000 Movies](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata)
-and put `tmdb_5000_movies.csv` into the `data/` folder.
+### 2. Get the datasets
+- **TMDB 5000**: download from Kaggle → put `tmdb_5000_movies.csv` in `data/`.
+- **MovieLens**: `train_cf.py` expects `data/movielens/ml-latest-small/`. Download
+  from https://grouplens.org/datasets/movielens/ (ml-latest-small) and unzip there.
 
-### 3. Add your LINE keys
-Create a `.env` file (get the values from https://developers.line.biz/):
+### 3. Train the collaborative-filtering table (once)
+```bash
+python train_cf.py       # builds cf_model.pkl ("if you like X → Y")
+```
+
+### 4. Add your LINE keys
+Create `.env` (values from https://developers.line.biz/):
 ```
 LINE_CHANNEL_ACCESS_TOKEN=your_token_here
 LINE_CHANNEL_SECRET=your_secret_here
 ```
 
-### 4. Run the server
+### 5. Run + expose
 ```bash
-python app.py
+./start.sh               # starts Flask (port 5001) + ngrok, prints the Webhook URL
 ```
-> Note: runs on **port 5001** (macOS reserves port 5000 for AirPlay).
+Paste the printed `https://...ngrok-free.dev/webhook` into the LINE console
+(Messaging API tab), enable **Use webhook**, click **Verify**, then chat with the bot.
+Stop with `./stop.sh` (or Ctrl+C).
 
-### 5. Expose it with ngrok (in a second terminal)
+> Note: runs on **port 5001** (macOS reserves 5000 for AirPlay).
+
+## Evaluate the recommender
 ```bash
-ngrok http 5001
+python evaluate.py
 ```
-Copy the `https://...ngrok-free.dev` URL, then in the LINE Developer Console
-(Messaging API tab) set the **Webhook URL** to:
-```
-https://<your-ngrok-url>/webhook
-```
-Enable **Use webhook**, turn **off** Auto-reply & Greeting messages, click
-**Verify**, then scan the channel's QR code to add the bot as a friend.
+Leave-some-out evaluation with **no data leakage**: split MovieLens ratings into
+train/test, build the CF model on train only, hide some of each user's liked
+movies, and check how many the recommender surfaces. Reports **precision@N /
+recall@N** and compares against a **popularity baseline**:
 
-> ⚠️ The free ngrok URL changes every restart — re-paste it into the LINE
-> console each time you restart ngrok.
+| Model | precision@10 | recall@10 |
+|---|---|---|
+| Personalized (ours) | ~0.15 | ~0.20 |
+| Popularity baseline | ~0.11 | ~0.13 |
 
-## Try it
+The personalized model beats the non-personalized baseline (~+34% precision),
+showing that learning each user's taste actually helps — *AI learning, not automation*.
 
-Send the bot:
-- Movie titles: `Inception`, `The Dark Knight`, `Toy Story`, `Interstellar`
-- Genres: `Action`, `Comedy`, `Horror`, `Romance`, `Science Fiction`
+## How it maps to the course (EGCI461)
 
-## Test the recommender without LINE
-```bash
-python recommender.py     # runs a built-in self-test
-```
-
-## Evaluate & tune the recommender (Model Evaluation lecture)
-```bash
-python evaluate.py        # precision@k experiments + before/after tuning
-```
-Measures the recommender with **precision@k** (a recommendation counts as
-relevant if it shares a genre with the query movie) and compares settings
-(CountVectorizer vs TF-IDF, distance metric, unigrams vs bigrams, feature
-weighting). Tuning the settings this way improved precision@5 from ~0.77 to
-~0.97. The current `recommender.py` uses the tuned config (weighted features +
-bigrams).
-
-> Caveat: genres are part of the features, so this proxy rewards genre overlap.
-> It's a simple, explainable signal that's useful for *comparing* configurations.
-
-## Bonus: predict genre from plot (Naive Bayes — NLP lecture)
-```bash
-python classifier.py      # TF-IDF -> Naive Bayes text classifier
-```
-A different algorithm doing a different job: predict a movie's primary genre
-from its plot text. Evaluated with train/test split, cross-validation,
-precision/recall/F1, and a confusion matrix. It beats the majority-class
-baseline (~0.48 vs ~0.29) and the confusion matrix shows the class-imbalance
-effect (rare genres are hard) — a good illustration of why accuracy alone is
-misleading.
+- **kNN** — both the content recommender *and* the collaborative filtering
+  ("users who liked X also liked Y" = nearest neighbours in rating space).
+- **TF-IDF** — turns movie text into features (NLP lecture).
+- **Evaluation** — train/test split + precision/recall + a baseline comparison
+  (Model Evaluation lecture), via `evaluate.py`.
 
 ## Notes / limitations
-- The dataset is from ~2017, so newer movies (e.g. *Green Book*, 2018) aren't
-  included.
-- Movie titles must match the dataset (matching is case-insensitive).
-- The recommender is **content-based** (matches shared words). Capturing *meaning*
-  (e.g. synonyms) would need word embeddings, and personalization would need
-  collaborative filtering — both beyond the current scope.
+
+- **Cold start:** a brand-new user (no feedback yet) gets content-based results
+  until they say what they like — normal for every recommender.
+- The CF table covers ~1,500 well-rated movies shared by both datasets.
+- The datasets are older (TMDB ~2017, MovieLens up to 2018), so very new movies
+  aren't included.
