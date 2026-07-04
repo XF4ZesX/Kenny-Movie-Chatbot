@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive study guide for the Kenny Movie Bot LINE chatbot.">
+<title>Kenny Movie Bot — Study Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127916;</text></svg>">
+<style>*{box-sizing:border-box}img{max-width:100%}</style>
+</head>
+<body>
+<style>
+/* ============================================================= TOKENS */
+:root{
+  /* light (warm paper — like a printed film program) */
+  --bg:#F4EEE2; --bg-2:#FBF6EC; --bg-3:#EFE7D7; --line:#E0D5C0;
+  --ink:#221C15; --ink-2:#6A5F4F; --ink-3:#948976;
+  --amber:#A96A08;        /* projector gold — primary accent (dark enough on paper) */
+  --amber-bright:#E2952C; /* decorative fills */
+  --green:#0E8E45;        /* LINE / chat semantic */
+  --green-bright:#06C755;
+  --red:#B93B2F;          /* dislike / warning */
+  --shadow:0 1px 2px rgba(40,30,15,.06),0 8px 30px rgba(40,30,15,.08);
+  --mark:#F0E6D2;         /* highlight wash */
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#151109; --bg-2:#1E1810; --bg-3:#2A2216; --line:#38301F;
+    --ink:#F2EADA; --ink-2:#B4A88F; --ink-3:#7C7260;
+    --amber:#EBAB4F; --amber-bright:#F0B85F;
+    --green:#38D67C; --green-bright:#22D06B;
+    --red:#EC6A5E;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 40px rgba(0,0,0,.45);
+    --mark:#2A2113;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151109; --bg-2:#1E1810; --bg-3:#2A2216; --line:#38301F;
+  --ink:#F2EADA; --ink-2:#B4A88F; --ink-3:#7C7260;
+  --amber:#EBAB4F; --amber-bright:#F0B85F;
+  --green:#38D67C; --green-bright:#22D06B;
+  --red:#EC6A5E;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 40px rgba(0,0,0,.45);
+  --mark:#2A2113;
+}
+:root[data-theme="light"]{
+  --bg:#F4EEE2; --bg-2:#FBF6EC; --bg-3:#EFE7D7; --line:#E0D5C0;
+  --ink:#221C15; --ink-2:#6A5F4F; --ink-3:#948976;
+  --amber:#A96A08; --amber-bright:#E2952C;
+  --green:#0E8E45; --green-bright:#06C755;
+  --red:#B93B2F;
+  --shadow:0 1px 2px rgba(40,30,15,.06),0 8px 30px rgba(40,30,15,.08);
+  --mark:#F0E6D2;
+}
+
+:root{
+  --font-display:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --font-body:"Iowan Old Style",Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --wrap:1080px; --read:66ch;
+}
+
+/* ============================================================= BASE */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:17px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:800;line-height:1.05;
+  letter-spacing:-.02em;text-wrap:balance;margin:0}
+p{margin:0 0 1em}
+a{color:var(--amber);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd{font-family:var(--font-mono);font-size:.86em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 22px}
+.eyebrow{font-family:var(--font-display);font-weight:700;font-size:.72rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.lead{font-size:1.18rem;color:var(--ink-2);max-width:var(--read)}
+.muted{color:var(--ink-2)}
+:focus-visible{outline:2.5px solid var(--amber);outline-offset:3px;border-radius:4px}
+
+/* ============================================================= HEADER / NAV */
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;gap:18px;height:58px;max-width:var(--wrap);margin:0 auto;padding:0 22px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:800;
+  letter-spacing:-.01em;font-size:.98rem;white-space:nowrap}
+.brand .clap{font-size:1.15rem}
+.brand small{font-weight:600;color:var(--ink-3);letter-spacing:.02em}
+nav.chapters{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.chapters::-webkit-scrollbar{display:none}
+nav.chapters a{font-family:var(--font-display);font-weight:600;font-size:.8rem;color:var(--ink-2);
+  padding:7px 11px;border-radius:8px;white-space:nowrap;letter-spacing:.01em}
+nav.chapters a:hover{color:var(--ink);background:var(--bg-3);text-decoration:none}
+nav.chapters a.active{color:var(--amber);background:var(--mark)}
+.theme{flex:0 0 auto;background:var(--bg-3);border:1px solid var(--line);color:var(--ink);
+  width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:1rem;display:grid;place-items:center}
+.theme:hover{border-color:var(--amber)}
+
+/* ============================================================= HERO */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.marquee{display:flex;gap:14px;justify-content:center;padding:14px 0 0}
+.bulb{width:9px;height:9px;border-radius:50%;background:var(--amber-bright);
+  box-shadow:0 0 10px var(--amber-bright);opacity:.85;animation:blink 2.4s infinite}
+@keyframes blink{0%,100%{opacity:.9}50%{opacity:.28}}
+.hero .inner{max-width:var(--wrap);margin:0 auto;padding:34px 22px 60px;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.hero h1{font-size:clamp(2.5rem,6vw,4.3rem);margin:.35em 0 .3em}
+.hero h1 .hl{color:var(--amber);font-style:normal}
+.hero .kicker{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.02em;
+  background:var(--bg-3);border:1px solid var(--line);color:var(--ink-2);
+  padding:5px 10px;border-radius:999px}
+.chip b{color:var(--ink);font-weight:600}
+
+/* mini phone in hero */
+.phone{background:var(--bg-2);border:1px solid var(--line);border-radius:26px;
+  box-shadow:var(--shadow);padding:14px 12px 16px;max-width:290px;margin:0 auto;width:100%}
+.phone .head{display:flex;align-items:center;gap:8px;padding:2px 6px 12px;border-bottom:1px solid var(--line)}
+.phone .dot{width:26px;height:26px;border-radius:50%;background:var(--green);display:grid;place-items:center;
+  color:#fff;font-family:var(--font-display);font-weight:800;font-size:.8rem}
+.phone .head b{font-family:var(--font-display);font-size:.85rem}
+.phone .head span{font-size:.68rem;color:var(--green);margin-left:auto;font-family:var(--font-display);font-weight:600}
+.stream{display:flex;flex-direction:column;gap:8px;padding:14px 4px 4px}
+.msg{max-width:80%;padding:8px 12px;border-radius:15px;font-size:.86rem;line-height:1.4}
+.msg.u{align-self:flex-end;background:var(--green);color:#06301b;border-bottom-right-radius:5px;font-weight:600}
+.msg.b{align-self:flex-start;background:var(--bg-3);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.b .t{color:var(--amber);font-weight:700;font-family:var(--font-display);font-size:.78rem;display:block;margin-bottom:2px}
+
+/* ============================================================= SECTIONS */
+section.chapter{padding:70px 0;border-bottom:1px solid var(--line)}
+.chapter .head-row{display:flex;align-items:baseline;gap:16px;margin-bottom:10px}
+.chapter .num{font-family:var(--font-display);font-weight:800;font-size:.9rem;color:var(--amber);
+  letter-spacing:.08em;border:1.5px solid var(--amber);border-radius:7px;padding:3px 8px;flex:0 0 auto}
+.chapter h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+.chapter .lead{margin:10px 0 34px}
+
+/* generic card */
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:22px 22px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+
+/* ============================================================= FLOW DIAGRAM */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-bottom:26px}
+.node{flex:1 1 0;min-width:120px;position:relative;background:var(--bg-2);border:1.5px solid var(--line);
+  border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;
+  display:flex;flex-direction:column;gap:5px;align-items:center}
+.node:hover{transform:translateY(-3px);border-color:var(--amber)}
+.node.active{border-color:var(--amber);background:var(--mark)}
+.node .ic{font-size:1.5rem}
+.node .nm{font-family:var(--font-display);font-weight:700;font-size:.82rem}
+.node .sub{font-size:.68rem;color:var(--ink-3);font-family:var(--font-mono)}
+.arrow{flex:0 0 26px;display:grid;place-items:center;color:var(--amber);font-size:1.1rem;position:relative}
+.arrow .pk{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--amber-bright);
+  box-shadow:0 0 8px var(--amber-bright);left:-3px;animation:travel 3.2s linear infinite}
+@keyframes travel{0%{left:-4px;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:26px;opacity:0}}
+@media (prefers-reduced-motion: reduce){.arrow .pk,.bulb{animation:none}}
+.flow-detail{background:var(--bg-3);border:1px solid var(--line);border-left:3px solid var(--amber);
+  border-radius:10px;padding:16px 18px;min-height:74px}
+.flow-detail h4{font-size:1rem;margin-bottom:5px}
+.flow-detail p{margin:0;color:var(--ink-2);font-size:.95rem}
+
+/* ============================================================= BRAINS TABS */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{font-family:var(--font-display);font-weight:600;font-size:.86rem;background:var(--bg-2);
+  border:1.5px solid var(--line);color:var(--ink-2);padding:10px 15px;border-radius:10px;cursor:pointer;
+  display:flex;gap:8px;align-items:center}
+.tab:hover{border-color:var(--amber);color:var(--ink)}
+.tab.active{background:var(--amber);border-color:var(--amber);color:#fff}
+:root[data-theme="dark"] .tab.active{color:#1b1206}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab.active{color:#1b1206}}
+.tab .b{font-family:var(--font-mono);font-size:.72rem;opacity:.8}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.panel .two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.deftag{display:inline-block;font-family:var(--font-mono);font-size:.72rem;background:var(--mark);
+  color:var(--amber);padding:2px 8px;border-radius:6px;border:1px solid var(--line);margin-bottom:8px}
+
+/* diverge demo */
+.diverge{margin-top:8px;background:var(--bg-3);border:1px solid var(--line);border-radius:12px;padding:20px}
+.diverge .u2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.ucard{background:var(--bg-2);border:1px solid var(--line);border-radius:11px;padding:15px}
+.ucard h4{font-size:.95rem;display:flex;align-items:center;gap:7px}
+.ucard .likes{font-size:.82rem;color:var(--ink-2);margin:6px 0 12px;font-family:var(--font-mono)}
+.ucard ol{margin:0;padding-left:20px;font-size:.92rem}
+.ucard ol li{margin:3px 0}
+.ucard ol li b{color:var(--amber);font-weight:700}
+.samehint{text-align:center;font-size:.85rem;color:var(--ink-3);margin-top:14px;font-style:italic}
+
+/* ============================================================= CHAT SIM */
+.sim-shell{display:grid;grid-template-columns:1fr .92fr;gap:22px;align-items:start}
+.sim{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;height:520px;overflow:hidden}
+.sim .bar{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--bg-3)}
+.sim .bar .dot{width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#fff;font-family:var(--font-display);font-weight:800}
+.sim .bar b{font-family:var(--font-display)}
+.sim .bar span{margin-left:auto;font-size:.68rem;color:var(--green);font-family:var(--font-display);font-weight:600}
+.sim .body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.sim .m{max-width:82%;padding:9px 13px;border-radius:15px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.sim .m.u{align-self:flex-end;background:var(--green);color:#06301b;border-bottom-right-radius:5px;font-weight:600}
+.sim .m.b{align-self:flex-start;background:var(--bg-3);border:1px solid var(--line);border-bottom-left-radius:5px}
+.qr{display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 12px}
+.qr button{font-family:var(--font-display);font-weight:600;font-size:.78rem;background:transparent;
+  border:1.5px solid var(--green);color:var(--green);padding:6px 11px;border-radius:999px;cursor:pointer}
+.qr button:hover{background:var(--green);color:#fff}
+.sim .input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg-3)}
+.sim .input input{flex:1;font-family:var(--font-body);font-size:.92rem;padding:10px 13px;border-radius:11px;
+  border:1px solid var(--line);background:var(--bg-2);color:var(--ink)}
+.sim .input button{font-family:var(--font-display);font-weight:700;background:var(--amber);color:#fff;border:none;
+  padding:0 17px;border-radius:11px;cursor:pointer}
+:root[data-theme="dark"] .sim .input button{color:#1b1206}
+
+.trace{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:sticky;top:74px}
+.trace h4{font-size:.95rem;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.trace .sc{font-size:.82rem;color:var(--ink-3);margin-bottom:14px}
+.tstep{display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.86rem}
+.tstep:last-child{border-bottom:none}
+.tstep .k{flex:0 0 20px;height:20px;border-radius:6px;background:var(--mark);color:var(--amber);
+  font-family:var(--font-mono);font-size:.7rem;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.tstep .tx{color:var(--ink-2)}
+.tstep .tx b{color:var(--ink);font-weight:700}
+.tstep.brain .k{background:var(--amber);color:#fff}
+:root[data-theme="dark"] .tstep.brain .k{color:#1b1206}
+.tempty{color:var(--ink-3);font-size:.88rem;font-style:italic}
+
+/* ============================================================= DEPLOY STEPS */
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:0}
+.step{position:relative;padding:22px 0 22px 62px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:0;top:22px;
+  font-family:var(--font-display);font-weight:800;font-size:1rem;color:#fff;background:var(--amber);
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+:root[data-theme="dark"] .step::before{color:#1b1206}
+.step h3{font-size:1.12rem;margin-bottom:6px}
+.step p{margin:0 0 10px;color:var(--ink-2);font-size:.96rem}
+.gotcha{display:flex;gap:10px;background:var(--mark);border:1px solid var(--line);border-left:3px solid var(--red);
+  border-radius:9px;padding:11px 14px;font-size:.88rem;color:var(--ink-2);margin-top:10px}
+.gotcha b{color:var(--red)}
+
+/* ============================================================= CODE BLOCKS */
+pre{margin:0;background:var(--bg-3);border:1px solid var(--line);border-radius:11px;padding:15px 16px;
+  overflow-x:auto;font-family:var(--font-mono);font-size:.82rem;line-height:1.6}
+pre code{font-size:inherit}
+.code-py .c{color:var(--ink-3);font-style:italic}
+.code-py .s{color:var(--green)}
+.code-py .k{color:var(--amber);font-weight:600}
+.code-py .n{color:var(--red)}
+.filecard{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.filecard .fh{display:flex;align-items:center;gap:11px;padding:14px 18px;border-bottom:1px solid var(--line);
+  cursor:pointer;user-select:none}
+.filecard .fh .fn{font-family:var(--font-mono);font-weight:600;font-size:.92rem;color:var(--ink)}
+.filecard .fh .role{font-size:.82rem;color:var(--ink-2);margin-left:2px}
+.filecard .fh .chev{margin-left:auto;color:var(--ink-3);transition:transform .2s}
+.filecard.open .fh .chev{transform:rotate(90deg)}
+.filecard .fb{display:none;padding:0 18px 20px}
+.filecard.open .fb{display:block}
+.filecard .fb p{font-size:.94rem;color:var(--ink-2);margin:16px 0 12px}
+.keyfns{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.keyfns span{font-family:var(--font-mono);font-size:.74rem;background:var(--bg-3);border:1px solid var(--line);
+  color:var(--amber);padding:3px 8px;border-radius:6px}
+.filestrip{display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--ink-3);font-family:var(--font-mono)}
+
+/* ============================================================= RESULTS */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:6px}
+.bars{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:22px}
+.bars h4{font-size:.95rem;margin-bottom:16px}
+.brow{margin-bottom:16px}
+.brow .lbl{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:5px}
+.brow .lbl b{font-family:var(--font-display)}
+.brow .lbl .v{font-family:var(--font-mono);color:var(--amber);font-weight:600}
+.track{height:14px;background:var(--bg-3);border-radius:8px;overflow:hidden}
+.fill{height:100%;border-radius:8px;width:0;transition:width 1s cubic-bezier(.2,.7,.3,1)}
+.fill.pers{background:linear-gradient(90deg,var(--amber),var(--amber-bright))}
+.fill.pop{background:var(--ink-3)}
+.lift{background:var(--mark);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;
+  flex-direction:column;justify-content:center;gap:6px}
+.lift .big{font-family:var(--font-display);font-weight:800;font-size:3.4rem;color:var(--green);line-height:1;letter-spacing:-.03em}
+.lift p{margin:0;font-size:.92rem;color:var(--ink-2)}
+
+/* talking points */
+.tp{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tp .t{background:var(--bg-2);border:1px solid var(--line);border-radius:11px;padding:15px 17px}
+.tp .t h4{font-size:.92rem;color:var(--amber);margin-bottom:5px}
+.tp .t p{margin:0;font-size:.9rem;color:var(--ink-2)}
+
+/* footer */
+footer{padding:44px 0 60px;color:var(--ink-3);font-size:.86rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+/* ============================================================= RESPONSIVE */
+@media (max-width:820px){
+  .hero .inner{grid-template-columns:1fr;gap:30px}
+  .phone{grid-row:1}
+  .g2,.g3,.panel .two,.sim-shell,.metrics,.tp,.diverge .u2{grid-template-columns:1fr}
+  .trace{position:static}
+  nav.chapters{display:none}
+  .flow{flex-direction:column}
+  .arrow{transform:rotate(90deg);height:24px}
+}
+.reveal{opacity:0;transform:translateY(16px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none}}
+
+/* ===================== CHAPTER 05 (rebuilt) ===================== */
+.chapter .sub{font-size:1.2rem;margin:46px 0 4px;font-family:var(--font-display);font-weight:800;letter-spacing:-.01em}
+.chapter .sub .n{color:var(--amber)}
+.chapter .subp{color:var(--ink-2);font-size:.98rem;max-width:var(--read);margin:0 0 20px}
+
+/* --- request tracer (debugger-style) --- */
+.tracer{display:grid;grid-template-columns:.82fr 1.18fr;gap:20px;align-items:start;margin-bottom:14px}
+.stack{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.stack .cap{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.06em;color:var(--ink-3);padding:6px 10px 8px}
+.sframe{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:none;
+  border-radius:9px;padding:9px 11px;cursor:pointer;color:var(--ink-2);font-family:var(--font-body)}
+.sframe:hover{background:var(--bg-3)}
+.sframe.on{background:var(--mark)}
+.sframe .si{flex:0 0 21px;height:21px;border-radius:6px;background:var(--bg-3);color:var(--ink-3);
+  font-family:var(--font-mono);font-size:.7rem;font-weight:700;display:grid;place-items:center}
+.sframe.on .si{background:var(--amber);color:#fff}
+:root[data-theme="dark"] .sframe.on .si{color:#1b1206}
+.sframe .sfn{font-family:var(--font-mono);font-size:.8rem;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sframe.on .sfn{color:var(--amber)}
+.sframe .sfile{margin-left:auto;font-size:.68rem;color:var(--ink-3);font-family:var(--font-mono);flex:0 0 auto}
+.sframe.brain .sfn::after{content:" \1F9E0";font-size:.72rem}
+.sframe.ret .si{background:var(--green);color:#06301b}
+
+.frame-detail{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;position:sticky;top:74px;box-shadow:var(--shadow)}
+.fd-badge{font-family:var(--font-display);font-weight:700;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:9px}
+.fd-sig{font-family:var(--font-mono);font-size:.92rem;margin-bottom:12px;word-break:break-word}
+.fd-sig .fd-fn{color:var(--amber);font-weight:600}
+.fd-io{font-size:.85rem;color:var(--ink-2);margin:9px 0;display:flex;gap:9px;align-items:baseline}
+.fd-io .lab{font-family:var(--font-mono);font-size:.66rem;font-weight:700;color:var(--ink-3);flex:0 0 auto;
+  background:var(--bg-3);border:1px solid var(--line);border-radius:5px;padding:2px 6px;letter-spacing:.03em}
+.fd-code{margin:12px 0}
+.fd-does{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+.fd-does h5{font-family:var(--font-display);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);margin:0 0 6px}
+.fd-does p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.65}
+.fd-does code{color:var(--amber)}
+.tnav{display:flex;gap:8px;margin-top:16px}
+.tnav button{font-family:var(--font-display);font-weight:600;font-size:.82rem;background:var(--bg-3);
+  border:1px solid var(--line);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer}
+.tnav button:hover{border-color:var(--amber)}
+.tnav button:disabled{opacity:.4;cursor:default}
+
+/* --- data structures --- */
+.ds .dscard{background:var(--bg-2);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.dscard .dsh{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-3);display:flex;gap:8px;align-items:center}
+.dscard .dsh b{font-family:var(--font-mono);font-size:.82rem}
+.dscard .dsh em{font-style:normal;font-size:.68rem;color:var(--ink-3);margin-left:auto;font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.dscard pre{border:none;border-radius:0;background:transparent;font-size:.76rem}
+.dscard .dsn{padding:12px 16px 15px;font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line)}
+.dscard .dsn b{color:var(--ink)}
+
+/* --- file-by-file extras --- */
+.fnlist{list-style:none;padding:0;margin:14px 0 4px;display:flex;flex-direction:column;gap:5px}
+.fnlist li{font-size:.9rem;color:var(--ink-2)}
+.fnlist li code{color:var(--amber);font-weight:600}
+.snote{margin-top:14px;background:var(--mark);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:.88rem;color:var(--ink-2)}
+.snote b{color:var(--ink)}
+
+/* --- decisions --- */
+.decisions .dec{background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.decisions .dec h4{font-size:1rem;margin-bottom:7px;display:flex;gap:9px;align-items:baseline}
+.decisions .dec h4 .tag{font-family:var(--font-mono);font-size:.68rem;color:var(--amber);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:0 0 auto;font-weight:700}
+.decisions .dec p{margin:0;font-size:.92rem;color:var(--ink-2);line-height:1.6}
+.decisions .dec code{color:var(--amber)}
+
+@media (max-width:820px){
+  .tracer{grid-template-columns:1fr}
+  .frame-detail{position:static}
+}
+
+</style>
+
+<!-- ============================================================ HEADER -->
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="clap">🎬</span> Kenny Movie Bot <small>· Study Guide</small></div>
+    <nav class="chapters" id="chapnav">
+      <a href="#overview">Overview</a>
+      <a href="#brains">The Brain</a>
+      <a href="#try">Try It</a>
+      <a href="#deploy">Run on LINE</a>
+      <a href="#code">The Code</a>
+      <a href="#results">Does it work?</a>
+    </nav>
+    <button class="theme" id="themeBtn" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<!-- ============================================================ HERO -->
+<div class="hero">
+  <div class="marquee" aria-hidden="true">
+    <span class="bulb" style="animation-delay:0s"></span><span class="bulb" style="animation-delay:.3s"></span>
+    <span class="bulb" style="animation-delay:.6s"></span><span class="bulb" style="animation-delay:.9s"></span>
+    <span class="bulb" style="animation-delay:1.2s"></span><span class="bulb" style="animation-delay:1.5s"></span>
+    <span class="bulb" style="animation-delay:1.8s"></span>
+  </div>
+  <div class="inner">
+    <div>
+      <div class="eyebrow">A LINE chatbot that learns your taste · EGCI461</div>
+      <h1>How a movie bot <span class="hl">learns</span> what you'll love.</h1>
+      <p class="lead">This is a walkthrough of the whole project — from a message you send on
+        LINE, to the three machine-learning "brains" that answer it, to every file in the folder.
+        Built to help you <b>understand it well enough to present it.</b></p>
+      <div class="kicker">
+        <span class="chip"><b>Python</b> 3.10+</span>
+        <span class="chip"><b>Flask</b> webhook</span>
+        <span class="chip"><b>scikit-learn</b> · TF-IDF + kNN</span>
+        <span class="chip"><b>LINE</b> Messaging API</span>
+        <span class="chip"><b>ngrok</b> tunnel</span>
+      </div>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="head"><span class="dot">K</span><b>Kenny Movie Bot</b><span>● online</span></div>
+      <div class="stream">
+        <div class="msg u">Inception</div>
+        <div class="msg b"><span class="t">🎯 Based on your taste</span>1. Interstellar<br>2. The Prestige<br>3. The Matrix</div>
+        <div class="msg u">Action</div>
+        <div class="msg b"><span class="t">🎬 Action picks for you</span>1. The Dark Knight<br>2. Mad Max: Fury Road</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ============================================================ 01 OVERVIEW -->
+<section class="chapter" id="overview">
+  <div class="wrap">
+    <div class="head-row"><span class="num">01</span><h2>The big picture</h2></div>
+    <p class="lead">One message travels through six stages before you get an answer.
+      Tap each stage to see what it does — this is the map to keep in your head.</p>
+
+    <div class="flow" id="flow">
+      <div class="node active" data-k="0"><span class="ic">📱</span><span class="nm">You</span><span class="sub">LINE app</span></div>
+      <div class="arrow"><span class="pk"></span>→</div>
+      <div class="node" data-k="1"><span class="ic">💬</span><span class="nm">LINE</span><span class="sub">servers</span></div>
+      <div class="arrow"><span class="pk"></span>→</div>
+      <div class="node" data-k="2"><span class="ic">🌐</span><span class="nm">ngrok</span><span class="sub">tunnel</span></div>
+      <div class="arrow"><span class="pk"></span>→</div>
+      <div class="node" data-k="3"><span class="ic">⚙️</span><span class="nm">Flask</span><span class="sub">app.py</span></div>
+      <div class="arrow"><span class="pk"></span>→</div>
+      <div class="node" data-k="4"><span class="ic">🧠</span><span class="nm">3 Brains</span><span class="sub">recommend</span></div>
+      <div class="arrow"><span class="pk"></span>→</div>
+      <div class="node" data-k="5"><span class="ic">🎯</span><span class="nm">Reply</span><span class="sub">top 5</span></div>
+    </div>
+    <div class="flow-detail" id="flowDetail">
+      <h4>📱 You — the LINE app</h4>
+      <p>You type a movie title (<code>Inception</code>) or a genre (<code>Action</code>) and hit send. That's the only interface the user ever sees.</p>
+    </div>
+
+    <div class="grid g3" style="margin-top:34px">
+      <div class="card reveal">
+        <div class="eyebrow">The problem</div>
+        <p style="margin-top:8px">A fixed "type X → always get Y" lookup is <b>automation</b>, not AI. The professor's rule: the bot must
+          <b>learn each user</b>, so two people who like the same movie get <i>different</i> answers.</p>
+      </div>
+      <div class="card reveal">
+        <div class="eyebrow">The idea</div>
+        <p style="margin-top:8px">Combine <b>three brains</b>: what a movie <i>is</i> (content), what <i>crowds</i> enjoy together
+          (collaborative), and what <i>you personally</i> have liked so far (personalization).</p>
+      </div>
+      <div class="card reveal">
+        <div class="eyebrow">The proof</div>
+        <p style="margin-top:8px">We measured it. The personalized model beats a "recommend popular movies to everyone" baseline by
+          <b>~+34% precision</b> — learning genuinely helps (see chapter 06).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 02 BRAINS -->
+<section class="chapter" id="brains">
+  <div class="wrap">
+    <div class="head-row"><span class="num">02</span><h2>The algorithm: three brains</h2></div>
+    <p class="lead">The "AI" is three ideas working together. Switch between them — each tab explains the concept
+      in plain language and shows the exact scikit-learn code that does it.</p>
+
+    <div class="tabs" id="brainTabs">
+      <button class="tab active" data-p="content"><span>🎞️</span> Content-based <span class="b">TF-IDF + kNN</span></button>
+      <button class="tab" data-p="collab"><span>👥</span> Collaborative <span class="b">item-item kNN</span></button>
+      <button class="tab" data-p="pers"><span>🎯</span> Personalization <span class="b">your profile</span></button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="panel active" data-panel="content">
+      <div class="two">
+        <div>
+          <span class="deftag">recommender.py</span>
+          <h3 style="margin-bottom:10px">"Movies that look alike"</h3>
+          <p>Every movie has genres, keywords and a plot. We glue them into one text "fingerprint" — and to make the
+            reliable signal count more, we <b>repeat genres ×3 and keywords ×2</b>.</p>
+          <p><b>1. Vectorize (TF-IDF):</b> turn each fingerprint into a row of numbers. Rare, distinctive words
+            (<code>heist</code>, <code>samurai</code>) get more weight than common ones.</p>
+          <p><b>2. Cosine similarity:</b> measure the <i>angle</i> between two rows. Small angle = very similar movies.</p>
+          <p><b>3. kNN:</b> to recommend, just grab the nearest rows. This is the <b>cold-start</b> brain — it works even
+            for a brand-new user who hasn't told us anything yet.</p>
+        </div>
+        <div>
+          <pre class="code-py">df["tags"] = (
+    (df["genres_clean"] + " ") * 3   # genres count 3x
+    + (df["keywords_clean"] + " ") * 2
+    + df["overview"]
+).str.lower()
+
+# text -> numbers: rare words weigh more
+vec = TfidfVectorizer(max_features=5000,
+        stop_words="english", ngram_range=(1, 2))
+matrix = vec.fit_transform(df["tags"])
+
+# nearest neighbours by ANGLE between rows
+knn = NearestNeighbors(metric="cosine", n_neighbors=6)
+knn.fit(matrix)</pre>
+          <div class="gotcha" style="margin-top:14px"><span>💡</span><span>Genres/keywords arrive as JSON text like
+            <code>[{"name":"Action"}]</code>. <code>ast.literal_eval</code> parses them, and spaces are stripped so
+            <code>Science Fiction</code> becomes one token, not two.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLAB -->
+    <div class="panel" data-panel="collab">
+      <div class="two">
+        <div>
+          <span class="deftag">train_cf.py · collaborative.py</span>
+          <h3 style="margin-bottom:10px">"People who liked X also liked Y"</h3>
+          <p>This is the <b>pre-trained database</b> the professor asked for. From <b>real MovieLens ratings</b>, we build
+            a table: for every movie, the movies that the same users rated highly.</p>
+          <p>We arrange ratings as a big <b>movie × user</b> matrix, then run <b>kNN with cosine</b> — but on movies this
+            time, not on text. Two movies are "neighbours" if the same crowd loved both.</p>
+          <p>The result is saved once to <code>cf_model.pkl</code> so the bot loads it instantly. This brain gives the
+            "taste" recommendations that content-similarity alone can't.</p>
+        </div>
+        <div>
+          <pre class="code-py"># ratings as a movie x user matrix
+matrix = csr_matrix(
+    (r["rating"], (r["movieId"], r["userId"])))
+
+# movies are neighbours if the same users rated them
+knn = NearestNeighbors(metric="cosine",
+        algorithm="brute", n_neighbors=k).fit(matrix)
+distances, indices = knn.kneighbors(matrix)
+
+# save {title: [(neighbour, similarity), ...]}
+neighbors[title] = [(other, 1.0 - dist), ...]</pre>
+          <div class="gotcha" style="margin-top:14px"><span>🔗</span><span>MovieLens uses its own movie IDs. <code>links.csv</code>
+            maps them to TMDB IDs, so the ratings line up with the same titles the content brain uses.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERS -->
+    <div class="panel" data-panel="pers">
+      <div class="two">
+        <div>
+          <span class="deftag">preferences.py · app.py</span>
+          <h3 style="margin-bottom:10px">"...but tuned to <i>you</i>"</h3>
+          <p>Each LINE user gets a small JSON file of their <b>likes, dislikes, watched movies and favourite genres</b>.
+            That's the memory that makes it personal.</p>
+          <p>To recommend, we take the collaborative neighbours of <b>every movie you liked</b>, <b>add</b> their scores,
+            <b>subtract</b> the neighbours of movies you disliked, drop anything you've already seen, then blend in your
+            genre taste. Your <i>whole</i> profile bends the ranking.</p>
+          <p>That's why two users who both like <i>Inception</i> get different lists — their <i>other</i> likes pull the
+            answer in different directions. Try it right below. 👇</p>
+        </div>
+        <div>
+          <pre class="code-py">scores = {}
+# reward neighbours of movies you LIKED
+for title in liked:
+    for neighbor, sim in neighbors[title]:
+        scores[neighbor] += sim
+# punish neighbours of movies you DISLIKED
+for title in disliked:
+    for neighbor, sim in neighbors[title]:
+        scores[neighbor] -= sim
+# never re-recommend what you've seen
+for t in liked + disliked:
+    scores.pop(t, None)
+ranked = sorted(scores, key=scores.get, reverse=True)</pre>
+        </div>
+      </div>
+
+      <div class="diverge">
+        <div class="eyebrow">Live demo — same first movie, different people</div>
+        <div class="u2">
+          <div class="ucard">
+            <h4>🧑 User A</h4>
+            <div class="likes">likes: Inception + Toy Story</div>
+            <ol id="userA"></ol>
+          </div>
+          <div class="ucard">
+            <h4>👩 User B</h4>
+            <div class="likes">likes: Inception + The Conjuring</div>
+            <ol id="userB"></ol>
+          </div>
+        </div>
+        <div class="samehint">Both like <b>Inception</b> — yet A leans family/sci-fi and B leans horror/sci-fi. That's AI learning, not automation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 03 TRY IT -->
+<section class="chapter" id="try">
+  <div class="wrap">
+    <div class="head-row"><span class="num">03</span><h2>Try the bot</h2></div>
+    <p class="lead">A working miniature of the real bot runs right here in your browser (with ~36 movies). Chat with it —
+      and watch the <b>"under the hood"</b> panel show exactly which brain fired and why.</p>
+
+    <div class="sim-shell">
+      <div class="sim">
+        <div class="bar"><span class="dot">K</span><b>Kenny Movie Bot</b><span>● demo</span></div>
+        <div class="body" id="chatBody"></div>
+        <div class="qr" id="chatQr"></div>
+        <div class="input">
+          <input id="chatInput" placeholder='try: "like Inception", "Action", "recommend"' autocomplete="off">
+          <button id="chatSend">Send</button>
+        </div>
+      </div>
+      <div class="trace">
+        <h4>🔍 Under the hood</h4>
+        <div class="sc">What the code did with your last message</div>
+        <div id="traceBox"><p class="tempty">Send a message to see the bot's reasoning trace here — parsed intent, which brain answered, and how it ranked.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 04 DEPLOY -->
+<section class="chapter" id="deploy">
+  <div class="wrap">
+    <div class="head-row"><span class="num">04</span><h2>How to run it on LINE</h2></div>
+    <p class="lead">The bot only lives while your laptop runs two programs: <b>Flask</b> (the brain) and <b>ngrok</b>
+      (a public address so LINE can reach your laptop). Here's the whole path from empty folder to a live bot.</p>
+
+    <div class="steps">
+      <div class="step reveal">
+        <h3>Set up the environment</h3>
+        <p>A virtual environment is a private toolbox so this project's libraries don't clash with anything else on your computer.</p>
+        <pre>python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt</pre>
+      </div>
+      <div class="step reveal">
+        <h3>Get the two datasets</h3>
+        <p>Put <code>tmdb_5000_movies.csv</code> (Kaggle, for the content brain) into <code>data/</code>, and unzip
+          MovieLens <code>ml-latest-small</code> (for the ratings brain) into <code>data/movielens/</code>.</p>
+      </div>
+      <div class="step reveal">
+        <h3>Train the collaborative table — once</h3>
+        <p>This reads the ratings and builds the "if you like X → Y" file (<code>cf_model.pkl</code>). You only run it once.</p>
+        <pre>python train_cf.py</pre>
+      </div>
+      <div class="step reveal">
+        <h3>Add your LINE keys</h3>
+        <p>Create a channel at <a href="https://developers.line.biz/">developers.line.biz</a>, then paste the two secrets
+          into a <code>.env</code> file. Never commit this file — it's kept private by <code>.gitignore</code>.</p>
+        <pre>LINE_CHANNEL_ACCESS_TOKEN=your_token_here
+LINE_CHANNEL_SECRET=your_secret_here</pre>
+      </div>
+      <div class="step reveal">
+        <h3>Start Flask + ngrok</h3>
+        <p>One command starts both and prints a public Webhook URL. Keep this window open — the bot is alive only while it runs.</p>
+        <pre>./start.sh        # or: python app.py  +  ngrok http 5001</pre>
+        <div class="gotcha"><span>⚠️</span><span><b>Port 5000 is taken on macOS</b> by the AirPlay Receiver, so the app runs on
+          <b>port 5001</b> instead.</span></div>
+      </div>
+      <div class="step reveal">
+        <h3>Connect the webhook &amp; verify</h3>
+        <p>Copy the printed <code>https://…ngrok…/webhook</code> URL into the LINE console (Messaging API tab → Webhook URL),
+          turn on <b>Use webhook</b>, and click <b>Verify</b> — it should say success.</p>
+        <div class="gotcha"><span>⚠️</span><span><b>ngrok's URL can change</b> every time you restart it on the free tier — if it
+          does, paste the new one back into the LINE console.</span></div>
+      </div>
+      <div class="step reveal">
+        <h3>Chat with it</h3>
+        <p>Add the bot as a LINE friend (scan the channel QR code) and message it: <code>Inception</code>, <code>Action</code>,
+          <code>recommend</code>. Replies arrive within a couple of seconds because the models are loaded once at startup, not per message.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 05 CODE -->
+<section class="chapter" id="code">
+  <div class="wrap">
+    <div class="head-row"><span class="num">05</span><h2>The code, explained</h2></div>
+    <p class="lead">Read this section and you could rebuild the bot yourself. We start by tracing <b>one real message
+      through every file</b>, then look at the data structures everything reads and writes, then go function by function —
+      with the reasoning a senior would actually give a new teammate.</p>
+
+    <!-- 5.1 TRACE -->
+    <h3 class="sub"><span class="n">5.1</span> &nbsp;Follow one message through the whole system</h3>
+    <p class="subp">A user sends <code>Inception</code>. Below is the <b>call stack</b> — every function that runs, in order,
+      and how data flows between files. Click a frame to inspect it, or step through with the buttons. Frames marked
+      🧠 are where the actual learning / ML happens.</p>
+    <div class="tracer">
+      <div class="stack" id="stack"><div class="cap">CALL STACK · message = "Inception"</div></div>
+      <div class="frame-detail" id="frameDetail"></div>
+    </div>
+
+    <!-- 5.2 DATA STRUCTURES -->
+    <h3 class="sub"><span class="n">5.2</span> &nbsp;The three data structures to hold in your head</h3>
+    <p class="subp">Understand the data and the code explains itself. Everything the bot does is reading and writing
+      these three shapes — one per brain.</p>
+    <div class="grid g3 ds">
+      <div class="dscard">
+        <div class="dsh"><b>user_data/&lt;id&gt;.json</b><em>Brain 3 · memory</em></div>
+        <pre class="code-py"># one file per LINE user id
+{
+  "liked":    ["Inception",
+               "The Dark Knight"],
+  "disliked": ["Titanic"],
+  "watched":  ["Inception", "Titanic",
+               "The Dark Knight", "Up"],
+  "genres":   ["Action"],
+  "pending":  null
+}</pre>
+        <div class="dsn">The <b>entire</b> memory that makes the bot personal. <b>liked/disliked</b> drive ranking,
+          <b>watched</b> is the "never show again" set, <b>genres</b> remembers typed genres, <b>pending</b> holds a
+          movie awaiting a 👍/👎.</div>
+      </div>
+      <div class="dscard">
+        <div class="dsh"><b>cf_model.pkl</b><em>Brain 2 · trained</em></div>
+        <pre class="code-py"># built once by train_cf.py,
+# loaded once by collaborative.py
+{
+  "neighbors": {
+    "Inception": [("Interstellar", 0.62),
+                  ("The Prestige", 0.55)],
+    "Toy Story": [("Toy Story 2", 0.78),
+                  ("Finding Nemo", 0.60)],
+  },
+  "titles": ["300", "Avatar", ...]
+}</pre>
+        <div class="dsn">The "trained database". For each movie, the movies the <b>same crowd rated highly</b>, with a
+          cosine-similarity score. It's a plain dict — recommending is a fast <b>lookup + add</b>, not a computation.</div>
+      </div>
+      <div class="dscard">
+        <div class="dsh"><b>the TF-IDF matrix</b><em>Brain 1 · content</em></div>
+        <pre class="code-py"># recommender.py, one row per movie
+tags = genres*3 + keywords*2 + overview
+# Inception ->
+"action action action adventure
+ adventure dream heist mind ..."
+
+# TF-IDF -> 5000 numbers per movie:
+# [0.0, 0.12, 0.0, ... , 0.08]
+# kNN compares the ANGLE between rows</pre>
+        <div class="dsn">A sparse matrix of shape <b>(4803 movies × 5000 words)</b>. Genres are tripled so the reliable
+          signal outweighs noisy plot text. Cosine kNN just finds the rows at the smallest angle.</div>
+      </div>
+    </div>
+
+    <!-- 5.3 FILE BY FILE -->
+    <h3 class="sub"><span class="n">5.3</span> &nbsp;File by file</h3>
+    <p class="subp">Click any file to open its role, its functions, the part that matters, and a senior note on <i>why</i>
+      it's written that way.</p>
+    <div class="grid" style="gap:14px" id="files">
+
+      <div class="filecard open">
+        <div class="fh"><span class="fn">app.py</span><span class="role">— Flask webhook + the router that ties everything together</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p>The front door and the brain-stem. It receives each LINE message, works out what the user meant, calls the
+            right recommender, and sends a reply with tappable Quick-Reply buttons.</p>
+          <ul class="fnlist">
+            <li><code>webhook()</code> — Flask route; verifies the request and hands it to the SDK.</li>
+            <li><code>handle_message()</code> — pulls out who/what, calls <code>build_reply</code>, sends the answer.</li>
+            <li><code>build_reply()</code> — the router: pending? command? genre? movie? — most specific first.</li>
+            <li><code>personalized_pool()</code> — merges collaborative picks with typed-genre picks.</li>
+            <li><code>recommend_for_user()</code> / <code>recommend_genre()</code> — the two ways to ask for picks.</li>
+            <li><code>genre_affinity()</code> / <code>top_genres()</code> — learn which genres you like from your history.</li>
+          </ul>
+          <pre class="code-py"># a bare movie title = an implicit "like" -> then recommend for YOU
+for t in titles:
+    preferences.add_like(user_id, t["title"])   # learn
+recs, prefs = recommend_for_user(user_id)       # personalise
+return f"Added to your likes. Based on your taste:\n{recs}"</pre>
+          <div class="snote"><b>Senior note:</b> order of checks in <code>build_reply</code> is deliberate — <code>pending</code>
+            is tested first (a bare "yes" is an answer, not a search) and <code>dislike</code> before <code>like</code>
+            (so "i dont like X" isn't read as "like X").</div>
+        </div>
+      </div>
+
+      <div class="filecard">
+        <div class="fh"><span class="fn">recommender.py</span><span class="role">— Brain 1: content-based (TF-IDF + kNN) + title lookup</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p>Loads the TMDB movies <b>once</b>, builds the text fingerprints, vectorizes with TF-IDF and trains a cosine
+            kNN — all cached in module globals so it never re-trains per message.</p>
+          <ul class="fnlist">
+            <li><code>lookup_title()</code> — exact match, then typo-tolerant fuzzy match (<code>difflib</code>).</li>
+            <li><code>recommend_for_indices()</code> — movies near the <i>average</i> of several liked movies (a centroid).</li>
+            <li><code>recommend_by_genres()</code> — movies matching ALL requested genres, else ANY.</li>
+            <li><code>movie_genres()</code> / <code>list_genres()</code> / <code>resolve_genre()</code> — genre helpers.</li>
+          </ul>
+          <pre class="code-py"># exact match first (fast + certain); else nearest title by string similarity
+close = difflib.get_close_matches(q, titles_lower, n=1, cutoff=0.72)</pre>
+          <div class="snote"><b>Senior note:</b> <code>cutoff=0.72</code> is the tuning knob — lower is more forgiving of
+            typos but risks wrong guesses. We return <code>corrected: True</code> so the bot can say "did you mean…".</div>
+        </div>
+      </div>
+
+      <div class="filecard">
+        <div class="fh"><span class="fn">train_cf.py</span><span class="role">— builds the collaborative "trained database" (run once)</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p>Reads MovieLens ratings, maps them to TMDB titles, and runs <b>item-item kNN</b> on a movie×user matrix to
+            produce <code>{title: [(neighbour, similarity)…]}</code>, saved to <code>cf_model.pkl</code>.</p>
+          <ul class="fnlist">
+            <li><code>load_mapped_ratings()</code> — join ratings ↔ TMDB titles via <code>links.csv</code>.</li>
+            <li><code>build_neighbors()</code> — the sparse matrix + cosine kNN; returns the neighbours dict.</li>
+          </ul>
+          <pre class="code-py"># skip rarely-rated movies (unreliable neighbours), then cosine kNN on movies
+popular = counts[counts &gt;= min_ratings].index        # MIN_RATINGS = 10
+knn = NearestNeighbors(metric="cosine", algorithm="brute").fit(matrix)
+neighbors[title] = [(other, 1.0 - distance), ...]     # sim = 1 - cosine dist</pre>
+          <div class="snote"><b>Senior note:</b> these functions are <i>separate from</i> <code>main()</code> on purpose —
+            <code>evaluate.py</code> imports and reuses them to build a model on a train-only split.</div>
+        </div>
+      </div>
+
+      <div class="filecard">
+        <div class="fh"><span class="fn">collaborative.py</span><span class="role">— Brain 2: turns the crowd table into YOUR picks</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p>Reads <code>cf_model.pkl</code> and ranks candidates from your <b>whole</b> profile: add the neighbours of your
+            likes, subtract the neighbours of your dislikes, drop what you've seen, sort.</p>
+          <ul class="fnlist">
+            <li><code>rank_scored()</code> — the core math (a <b>pure</b> function: neighbours table passed in).</li>
+            <li><code>recommend_cf_scored()</code> / <code>recommend_cf()</code> — the same, using the loaded model.</li>
+          </ul>
+          <pre class="code-py">for title in liked:                       # every movie you liked...
+    for neighbor, sim in neighbors[title]:
+        scores[neighbor] += sim           # ...its crowd-neighbours get a vote
+ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+return [(t, s) for t, s in ranked if s &gt; 0][:n]</pre>
+          <div class="snote"><b>Senior note:</b> because the neighbours table is an <i>argument</i>, not a global, the exact
+            same ranking code is reused by the evaluation on a different table — that's what makes the +34% number trustworthy.</div>
+        </div>
+      </div>
+
+      <div class="filecard">
+        <div class="fh"><span class="fn">preferences.py</span><span class="role">— Brain 3: the per-user memory (this is where learning lives)</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p>One small JSON file per LINE user under <code>user_data/</code>. Every function reads it, tweaks it, writes it
+            back. Simple, human-readable, and enough to make the bot personal.</p>
+          <ul class="fnlist">
+            <li><code>get()</code> — load the profile (with every field safely defaulted).</li>
+            <li><code>add_like()</code> / <code>add_dislike()</code> — record a rating (and mark it watched).</li>
+            <li><code>add_watched()</code> / <code>add_genre()</code> / <code>set_pending()</code> — the smaller updates.</li>
+            <li><code>clear()</code> — forget this user entirely (the <code>reset</code> command).</li>
+          </ul>
+          <pre class="code-py">def add_like(user_id, title):
+    data = get(user_id)
+    if title in data["disliked"]:
+        data["disliked"].remove(title)     # a like cancels an old dislike
+    _add(data["liked"], title)
+    _add(data["watched"], title)           # liking implies you watched it
+    if data.get("pending") == title:
+        data["pending"] = None             # also answers a pending question
+    _save(user_id, data)</pre>
+          <div class="snote"><b>Senior note:</b> a JSON-file-per-user is fine for a class project and easy to inspect. In
+            production you'd swap this one module for a database — nothing else would change.</div>
+        </div>
+      </div>
+
+      <div class="filecard">
+        <div class="fh"><span class="fn">evaluate.py</span><span class="role">— the proof: precision / recall vs a baseline</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p>Splits ratings into train/test, builds the CF model on <b>train only</b>, hides some of each user's likes, and
+            checks how many the bot surfaces. Compares against a "recommend popular to everyone" baseline.</p>
+          <ul class="fnlist">
+            <li><code>liked_by_user()</code> — group each user's high ratings into an answer key.</li>
+            <li><code>main()</code> — the leave-some-out loop; prints precision@N / recall@N for both models.</li>
+          </ul>
+          <pre class="code-py">recs = collaborative.rank(neighbors, profile, n=N)   # reuse the real ranker
+hits = len(set(recs) &amp; relevant)                    # held-out likes we found
+p_pers.append(hits / N)                              # precision@N</pre>
+          <div class="snote"><b>Senior note:</b> building the model on the <i>train</i> split only is the whole point —
+            testing on data the model already saw ("data leakage") would inflate the score and prove nothing.</div>
+        </div>
+      </div>
+
+      <div class="filecard">
+        <div class="fh"><span class="fn">start.sh · .env · data/ · requirements.txt</span><span class="role">— the supporting cast</span><span class="chev">▸</span></div>
+        <div class="fb">
+          <p><b>start.sh / stop.sh</b> — one command to run &amp; stop Flask + ngrok. <b>.env</b> — your private LINE keys,
+            never committed. <b>data/</b> — the two datasets. <b>user_data/</b> — per-user profiles (created at runtime).
+            <b>cf_model.pkl</b> — the trained table (generated). <b>requirements.txt</b> — the library list so anyone can
+            recreate the environment.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 5.4 DECISIONS -->
+    <h3 class="sub"><span class="n">5.4</span> &nbsp;Why it's built this way</h3>
+    <p class="subp">The non-obvious decisions — the stuff that separates "it works" from "I understand it". These are the
+      questions a reviewer (or your professor) will ask.</p>
+    <div class="grid g2 decisions">
+      <div class="dec"><h4><span class="tag">speed</span>Models load once, at startup</h4>
+        <p>Vectorising and training take seconds; doing that per message would blow LINE's few-second timeout. So
+          <code>_build_model()</code> runs on first import and caches into module globals — every later message is just a lookup.</p></div>
+      <div class="dec"><h4><span class="tag">learning</span>A bare title = an implicit "like"</h4>
+        <p>The professor's rule was <i>AI learning, not automation</i>. If "Inception" returned fixed look-alikes, everyone
+          would get the same answer forever. Instead we record it to your profile and recommend from your <i>whole</i> history.</p></div>
+      <div class="dec"><h4><span class="tag">ranking</span>Blend collaborative + your genre taste</h4>
+        <p>CF ranks by crowd overlap only. We add <code>0.3 × your genre affinity</code> so genres you keep liking float up.
+          The <code>0.3</code> keeps it a nudge, not a takeover — the crowd signal still leads.</p></div>
+      <div class="dec"><h4><span class="tag">bugfix</span>Interleave typed-genre picks</h4>
+        <p>Re-ranking a CF pool can't surface a genre that isn't <i>in</i> the pool. So when you type "Action" we splice
+          genre matches in directly. This fixed a real bug: a romance fan typing "Action" saw zero action films.</p></div>
+      <div class="dec"><h4><span class="tag">state</span>The "did you like it?" mini state machine</h4>
+        <p><code>watched X</code> sets <code>pending = X</code> and shows 👍/👎/⏭️. The <i>next</i> message is read as the
+          answer (checked first in <code>build_reply</code>). One slot of state — enough for a two-step conversation, no database needed.</p></div>
+      <div class="dec"><h4><span class="tag">rigor</span>Pure functions &amp; secrets in .env</h4>
+        <p><code>rank_scored</code> takes the neighbours table as an argument, so <code>evaluate.py</code> can test it on a
+          fresh train-split table — proving no leakage. And LINE keys live in <code>.env</code> (git-ignored), never in code.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 06 RESULTS -->
+<section class="chapter" id="results">
+  <div class="wrap">
+    <div class="head-row"><span class="num">06</span><h2>Does it actually work?</h2></div>
+    <p class="lead">We proved learning helps with a proper <b>Model-Evaluation</b> experiment (straight from the syllabus):
+      leave-some-out, no data leakage, on ~568 MovieLens users.</p>
+
+    <div class="metrics">
+      <div class="bars" id="barsCard">
+        <h4>Precision@10 — did the top-10 contain movies the user actually liked?</h4>
+        <div class="brow">
+          <div class="lbl"><b>🎯 Personalized (ours)</b><span class="v">0.150</span></div>
+          <div class="track"><div class="fill pers" data-w="75"></div></div>
+        </div>
+        <div class="brow">
+          <div class="lbl"><b>📊 Popularity baseline</b><span class="v">0.112</span></div>
+          <div class="track"><div class="fill pop" data-w="56"></div></div>
+        </div>
+        <h4 style="margin-top:24px">Recall@10 — of everything they liked, how much did we find?</h4>
+        <div class="brow">
+          <div class="lbl"><b>🎯 Personalized (ours)</b><span class="v">0.195</span></div>
+          <div class="track"><div class="fill pers" data-w="78"></div></div>
+        </div>
+        <div class="brow">
+          <div class="lbl"><b>📊 Popularity baseline</b><span class="v">0.128</span></div>
+          <div class="track"><div class="fill pop" data-w="51"></div></div>
+        </div>
+      </div>
+      <div class="lift">
+        <div class="eyebrow">Precision lift</div>
+        <div class="big">+34%</div>
+        <p>Learning each user's taste beats recommending popular movies to everyone. A number to say out loud in your
+          presentation: personalization isn't just a nice idea here — it measurably works.</p>
+        <p style="margin-top:8px;font-size:.84rem;color:var(--ink-3)"><b>Honest caveat:</b> the CF model is built on the
+          training split only, so it's never tested on data it has already seen — that's what "no data leakage" means.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:40px 0 16px;font-size:1.3rem">🎤 Talking points for your presentation</h3>
+    <div class="tp">
+      <div class="t"><h4>Why not just one algorithm?</h4><p>Content handles brand-new users (cold start); collaborative captures real taste; personalization makes it yours. Each covers the others' weak spot.</p></div>
+      <div class="t"><h4>Where's the "AI learning"?</h4><p>The bot updates a per-user profile on every message and re-ranks live. Same input, different users → different output. Demo it in chapter 03.</p></div>
+      <div class="t"><h4>How does it map to the course?</h4><p>kNN (both brains), TF-IDF (NLP), and train/test + precision/recall + a baseline (Model Evaluation). Every technique is from a lecture.</p></div>
+      <div class="t"><h4>What are the limits?</h4><p>Datasets end ~2017–2018, so very new films aren't known; a first-time user gets content-based picks until they rate something. Both are normal for recommenders.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>🎬 Kenny Movie Bot — a study guide for the EGCI461 project.</span>
+    <span class="filestrip">app.py · recommender.py · collaborative.py · train_cf.py · preferences.py · evaluate.py</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================ THEME */
+(function(){
+  var btn=document.getElementById('themeBtn'), root=document.documentElement;
+  function cur(){var t=root.getAttribute('data-theme');
+    if(t)return t;
+    return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  try{var s=localStorage.getItem('kmb-theme'); if(s)root.setAttribute('data-theme',s);}catch(e){}
+  btn.addEventListener('click',function(){
+    var next=cur()==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('kmb-theme',next);}catch(e){}
+  });
+})();
+
+/* ============================================================ NAV ACTIVE + REVEAL */
+(function(){
+  var links=[].slice.call(document.querySelectorAll('#chapnav a'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){
+      links.forEach(function(l){l.classList.remove('active');});
+      if(map[e.target.id])map[e.target.id].classList.add('active');
+    }});
+  },{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('section.chapter').forEach(function(s){io.observe(s);});
+
+  var rev=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');rev.unobserve(e.target);} });
+  },{rootMargin:'0px 0px -10% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){rev.observe(el);});
+})();
+
+/* ============================================================ FLOW DIAGRAM */
+(function(){
+  var detail={
+    0:['📱 You — the LINE app','You type a movie title (<code>Inception</code>) or a genre (<code>Action</code>) and hit send. That is the only interface the user ever sees.'],
+    1:['💬 LINE servers','LINE receives your message and forwards it as a signed HTTPS request to whatever Webhook URL your channel is configured with.'],
+    2:['🌐 ngrok tunnel','Your laptop has no public address, so ngrok opens a public <code>https://…</code> URL that securely tunnels straight to Flask on port 5001.'],
+    3:['⚙️ Flask — app.py','The webhook verifies the signature, reads your text, and <code>build_reply()</code> works out whether you sent a command, a movie, or a genre.'],
+    4:['🧠 The three brains','Content / collaborative / personalization combine using your saved profile to rank candidate movies — different for every user.'],
+    5:['🎯 The reply','The top 5 are formatted into a numbered list with tappable Quick-Reply buttons and sent back down the same path to your phone.']
+  };
+  var nodes=[].slice.call(document.querySelectorAll('#flow .node'));
+  var box=document.getElementById('flowDetail');
+  nodes.forEach(function(n){ n.addEventListener('click',function(){
+    nodes.forEach(function(x){x.classList.remove('active');}); n.classList.add('active');
+    var d=detail[n.getAttribute('data-k')];
+    box.innerHTML='<h4>'+d[0]+'</h4><p>'+d[1]+'</p>';
+  });});
+})();
+
+/* ============================================================ TABS */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#brainTabs .tab'));
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  tabs.forEach(function(t){ t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('active');}); t.classList.add('active');
+    var p=t.getAttribute('data-p');
+    panels.forEach(function(pn){pn.classList.toggle('active',pn.getAttribute('data-panel')===p);});
+  });});
+})();
+
+/* ============================================================ FILE CARDS */
+document.querySelectorAll('.filecard .fh').forEach(function(h){
+  h.addEventListener('click',function(){h.parentElement.classList.toggle('open');});
+});
+
+/* ============================================================ RESULT BARS */
+(function(){
+  var card=document.getElementById('barsCard');
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){
+      card.querySelectorAll('.fill').forEach(function(f){f.style.width=f.getAttribute('data-w')+'%';});
+      io.disconnect();
+    }});
+  },{threshold:.4});
+  io.observe(card);
+})();
+
+/* ============================================================ PY SYNTAX HIGHLIGHT */
+(function(){
+  var KW=/\b(def|return|for|in|if|not|and|or|import|from|None|True|False|class|with|global|lambda|else|elif|while|try|except|as)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function seg(s){
+    return s.replace(KW,'<span class="k">$1</span>')
+            .replace(/\b(\d+\.?\d*)\b/g,'<span class="n">$1</span>');
+  }
+  function hline(l){
+    var h=l.indexOf('#');
+    var code=h>=0?l.slice(0,h):l;
+    var cm=h>=0?l.slice(h):String();
+    var parts=code.split(/("[^"]*"|'[^']*')/);
+    var out=String();
+    for(var i=0;i<parts.length;i++){
+      out += (i%2===1) ? '<span class="s">'+parts[i]+'</span>' : seg(parts[i]);
+    }
+    if(cm) out += '<span class="c">'+cm+'</span>';
+    return out;
+  }
+  window.HLPY=function(raw){ return esc(raw).split('\n').map(hline).join('\n'); };
+  document.querySelectorAll('pre.code-py').forEach(function(pre){
+    pre.innerHTML=window.HLPY(pre.textContent);
+  });
+})();
+
+/* ============================================================ RECOMMENDER ENGINE (browser mini-version) */
+var MOVIES={
+  "Inception":["Action","Adventure","Sci-Fi"],"Interstellar":["Adventure","Drama","Sci-Fi"],
+  "The Prestige":["Drama","Mystery","Sci-Fi"],"The Matrix":["Action","Sci-Fi"],
+  "The Dark Knight":["Action","Crime","Drama","Thriller"],"Batman Begins":["Action","Crime","Drama"],
+  "The Dark Knight Rises":["Action","Thriller"],"The Avengers":["Action","Adventure","Sci-Fi"],
+  "Iron Man":["Action","Adventure","Sci-Fi"],"Guardians of the Galaxy":["Action","Adventure","Sci-Fi","Comedy"],
+  "Toy Story":["Animation","Comedy","Family"],"Toy Story 2":["Animation","Comedy","Family"],
+  "Finding Nemo":["Animation","Family"],"Up":["Animation","Comedy","Family","Adventure"],
+  "Shrek":["Animation","Comedy","Family","Fantasy"],"Titanic":["Drama","Romance"],
+  "The Notebook":["Drama","Romance"],"La La Land":["Comedy","Drama","Romance","Music"],
+  "Pride & Prejudice":["Drama","Romance"],"The Conjuring":["Horror","Thriller"],
+  "Insidious":["Horror","Thriller","Mystery"],"It":["Horror"],"The Exorcist":["Horror"],
+  "Pulp Fiction":["Crime","Thriller"],"Fight Club":["Drama"],
+  "Forrest Gump":["Comedy","Drama","Romance"],"The Shawshank Redemption":["Drama","Crime"],
+  "The Godfather":["Crime","Drama"],"Goodfellas":["Crime","Drama"],
+  "Avatar":["Action","Adventure","Fantasy","Sci-Fi"],"Gladiator":["Action","Adventure","Drama"],
+  "Mad Max: Fury Road":["Action","Adventure","Sci-Fi"],"John Wick":["Action","Thriller"],
+  "Deadpool":["Action","Comedy"],"The Hangover":["Comedy"],"Superbad":["Comedy"]
+};
+var NEIGHBORS={
+  "Inception":[["Interstellar",.62],["The Prestige",.55],["The Matrix",.5],["The Dark Knight",.44],["Avatar",.4],["Fight Club",.34]],
+  "Interstellar":[["Inception",.62],["Avatar",.5],["The Prestige",.42],["The Matrix",.4],["Gladiator",.3]],
+  "The Prestige":[["Inception",.55],["The Matrix",.38],["Fight Club",.34],["The Dark Knight",.3]],
+  "The Matrix":[["Inception",.5],["The Dark Knight",.42],["Avatar",.4],["Fight Club",.38],["Mad Max: Fury Road",.34]],
+  "The Dark Knight":[["Batman Begins",.72],["The Dark Knight Rises",.7],["Inception",.44],["Iron Man",.4],["Pulp Fiction",.36]],
+  "Batman Begins":[["The Dark Knight",.72],["The Dark Knight Rises",.66],["Iron Man",.38]],
+  "The Dark Knight Rises":[["The Dark Knight",.7],["Batman Begins",.66],["Iron Man",.36]],
+  "Iron Man":[["The Avengers",.68],["Guardians of the Galaxy",.58],["Deadpool",.44],["The Dark Knight",.4]],
+  "The Avengers":[["Iron Man",.68],["Guardians of the Galaxy",.62],["Avatar",.4],["Deadpool",.42]],
+  "Guardians of the Galaxy":[["The Avengers",.62],["Iron Man",.58],["Deadpool",.5],["Avatar",.38]],
+  "Toy Story":[["Toy Story 2",.78],["Finding Nemo",.6],["Up",.52],["Shrek",.46]],
+  "Toy Story 2":[["Toy Story",.78],["Finding Nemo",.58],["Up",.5],["Shrek",.44]],
+  "Finding Nemo":[["Toy Story",.6],["Up",.55],["Toy Story 2",.58],["Shrek",.4]],
+  "Up":[["Finding Nemo",.55],["Toy Story",.52],["Toy Story 2",.5],["Shrek",.42]],
+  "Shrek":[["Toy Story",.46],["Up",.42],["Finding Nemo",.4]],
+  "Titanic":[["The Notebook",.64],["La La Land",.5],["Pride & Prejudice",.48],["Forrest Gump",.4]],
+  "The Notebook":[["Titanic",.64],["Pride & Prejudice",.55],["La La Land",.46]],
+  "La La Land":[["Titanic",.5],["The Notebook",.46],["Forrest Gump",.34]],
+  "Pride & Prejudice":[["The Notebook",.55],["Titanic",.48]],
+  "The Conjuring":[["Insidious",.68],["It",.55],["The Exorcist",.5]],
+  "Insidious":[["The Conjuring",.68],["It",.52],["The Exorcist",.46]],
+  "It":[["The Conjuring",.55],["Insidious",.52],["The Exorcist",.4]],
+  "The Exorcist":[["The Conjuring",.5],["Insidious",.46],["It",.4]],
+  "Pulp Fiction":[["Fight Club",.5],["Goodfellas",.48],["The Godfather",.44],["The Dark Knight",.36]],
+  "Fight Club":[["Pulp Fiction",.5],["The Matrix",.38],["The Prestige",.34],["Inception",.34]],
+  "Forrest Gump":[["The Shawshank Redemption",.5],["Titanic",.4],["La La Land",.34]],
+  "The Shawshank Redemption":[["The Godfather",.56],["Forrest Gump",.5],["Goodfellas",.46],["Fight Club",.38]],
+  "The Godfather":[["Goodfellas",.62],["The Shawshank Redemption",.56],["Pulp Fiction",.44]],
+  "Goodfellas":[["The Godfather",.62],["Pulp Fiction",.48],["The Shawshank Redemption",.46]],
+  "Avatar":[["Interstellar",.5],["Inception",.4],["Guardians of the Galaxy",.38],["Mad Max: Fury Road",.36]],
+  "Gladiator":[["Mad Max: Fury Road",.42],["Interstellar",.3],["The Dark Knight",.3]],
+  "Mad Max: Fury Road":[["John Wick",.5],["Gladiator",.42],["Avatar",.36],["The Matrix",.34]],
+  "John Wick":[["Mad Max: Fury Road",.5],["Deadpool",.4],["The Dark Knight",.34]],
+  "Deadpool":[["Guardians of the Galaxy",.5],["Iron Man",.44],["John Wick",.4],["The Hangover",.3]],
+  "The Hangover":[["Superbad",.6],["Deadpool",.3]],
+  "Superbad":[["The Hangover",.6]]
+};
+var GENRE_ALIAS={scifi:"scifi",sf:"scifi",romcom:"romance"};
+function gkey(s){var k=s.toLowerCase().replace(/[\s-]/g,'');return GENRE_ALIAS[k]||k;}
+var GENRES={};
+Object.keys(MOVIES).forEach(function(t){MOVIES[t].forEach(function(g){GENRES[gkey(g)]=g;});});
+function titles(){return Object.keys(MOVIES);}
+function genresOf(t){return MOVIES[t]||[];}
+
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++)d[i]=[i]; for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function lookupTitle(q){
+  q=q.trim().toLowerCase(); if(!q)return null;
+  var ts=titles(),i;
+  for(i=0;i<ts.length;i++)if(ts[i].toLowerCase()===q)return{title:ts[i],corrected:false};
+  var inc=ts.filter(function(t){return t.toLowerCase().indexOf(q)>=0;});
+  if(inc.length)return{title:inc.sort(function(a,b){return a.length-b.length;})[0],corrected:q.length<inc[0].length};
+  var best=null,bd=1e9;
+  ts.forEach(function(t){var d=lev(q,t.toLowerCase());if(d<bd){bd=d;best=t;}});
+  if(best&&bd<=Math.max(2,Math.floor(q.length*0.4)))return{title:best,corrected:true};
+  return null;
+}
+function affinity(prefs){
+  var a={};
+  prefs.liked.forEach(function(t){genresOf(t).forEach(function(g){a[g]=(a[g]||0)+1;});});
+  prefs.disliked.forEach(function(t){genresOf(t).forEach(function(g){a[g]=(a[g]||0)-1;});});
+  prefs.genres.forEach(function(g){a[g]=(a[g]||0)+1;});
+  return a;
+}
+function topGenres(prefs){
+  var a=affinity(prefs);
+  return Object.keys(a).filter(function(g){return a[g]>0;}).sort(function(x,y){return a[y]-a[x];}).slice(0,3);
+}
+function seenSet(prefs){var s={};prefs.liked.concat(prefs.disliked,prefs.watched).forEach(function(t){s[t]=1;});return s;}
+
+function blendedCF(prefs,trace){
+  var seen=seenSet(prefs);
+  if(!prefs.liked.length)return {list:[],cf:false};
+  var scores={};
+  prefs.liked.forEach(function(t){(NEIGHBORS[t]||[]).forEach(function(p){scores[p[0]]=(scores[p[0]]||0)+p[1];});});
+  prefs.disliked.forEach(function(t){(NEIGHBORS[t]||[]).forEach(function(p){scores[p[0]]=(scores[p[0]]||0)-p[1];});});
+  Object.keys(seen).forEach(function(t){delete scores[t];});
+  var cand=Object.keys(scores).filter(function(t){return scores[t]>0;});
+  var usedCF=cand.length>0;
+  if(!usedCF){ // content fallback: genre overlap with liked
+    var g={};prefs.liked.forEach(function(t){genresOf(t).forEach(function(x){g[x]=1;});});
+    titles().forEach(function(t){ if(seen[t])return;
+      var ov=genresOf(t).filter(function(x){return g[x];}).length;
+      if(ov>0)scores[t]=ov*0.2;});
+    cand=Object.keys(scores).filter(function(t){return scores[t]>0;});
+  }
+  var aff=affinity(prefs);
+  var maxCf=Math.max.apply(null,cand.map(function(t){return scores[t];}).concat([0.001]));
+  var maxAff=Math.max.apply(null,Object.keys(aff).map(function(k){return Math.abs(aff[k]);}).concat([1]));
+  cand.sort(function(a,b){
+    var sa=scores[a]/maxCf+0.3*(genresOf(a).reduce(function(s,g){return s+(aff[g]||0);},0)/maxAff);
+    var sb=scores[b]/maxCf+0.3*(genresOf(b).reduce(function(s,g){return s+(aff[g]||0);},0)/maxAff);
+    return sb-sa;
+  });
+  if(trace)trace.usedCF=usedCF;
+  return {list:cand,cf:usedCF};
+}
+function recommendByGenres(gkeys,seen){
+  var out=[];
+  titles().forEach(function(t){
+    var gs=genresOf(t).map(gkey);
+    if(gkeys.every(function(k){return gs.indexOf(k)>=0;})&&!(seen&&seen[t]))out.push(t);
+  });
+  return out;
+}
+function personalizedPool(prefs,trace){
+  var movieDriven=blendedCF(prefs,trace).list;
+  if(!prefs.genres.length)return movieDriven;
+  var seen=seenSet(prefs);
+  var gk=prefs.genres.map(gkey);
+  var genreDriven=recommendByGenres(gk,seen);
+  var out=[],i=0;
+  while(i<Math.max(movieDriven.length,genreDriven.length)){
+    if(i<movieDriven.length&&out.indexOf(movieDriven[i])<0)out.push(movieDriven[i]);
+    if(i<genreDriven.length&&out.indexOf(genreDriven[i])<0)out.push(genreDriven[i]);
+    i++;
+  }
+  return out;
+}
+function recommendForUser(prefs){return personalizedPool(prefs,{}).slice(0,5);}
+
+/* ---- the two-user diverge demo ---- */
+(function(){
+  function mk(liked){return {liked:liked.slice(),disliked:[],watched:liked.slice(),genres:[]};}
+  function render(id,prefs){
+    var recs=recommendForUser(prefs), el=document.getElementById(id);
+    el.innerHTML=recs.map(function(t){
+      var g=genresOf(t)[0]||'';
+      return '<li><b>'+t+'</b> <span class="muted" style="font-size:.82em">· '+g+'</span></li>';
+    }).join('');
+  }
+  render('userA',mk(["Inception","Toy Story"]));
+  render('userB',mk(["Inception","The Conjuring"]));
+})();
+
+/* ============================================================ CHAT SIMULATOR */
+(function(){
+  var body=document.getElementById('chatBody'), input=document.getElementById('chatInput'),
+      send=document.getElementById('chatSend'), qr=document.getElementById('chatQr'),
+      traceBox=document.getElementById('traceBox');
+  var prefs={liked:[],disliked:[],watched:[],genres:[],pending:null};
+  var DEFAULT_QR=[["🎯 Recommend","recommend"],["🎬 Action","Action"],["😂 Comedy","Comedy"],["📋 My list","profile"],["🧹 Reset","reset"]];
+
+  function bubble(text,who){var d=document.createElement('div');d.className='m '+who;d.textContent=text;body.appendChild(d);body.scrollTop=body.scrollHeight;}
+  function setQR(items){qr.innerHTML='';items.forEach(function(it){
+    var b=document.createElement('button');b.textContent=it[0];
+    b.addEventListener('click',function(){handle(it[1]);});qr.appendChild(b);});}
+  function num(a){return a.map(function(x,i){return (i+1)+'. '+x;}).join('\n');}
+
+  function renderTrace(steps){
+    if(!steps.length){traceBox.innerHTML='<p class="tempty">No reasoning to show.</p>';return;}
+    traceBox.innerHTML=steps.map(function(s,i){
+      return '<div class="tstep'+(s.brain?' brain':'')+'"><span class="k">'+(s.brain?'🧠':(i+1))+
+        '</span><span class="tx">'+s.t+'</span></div>';
+    }).join('');
+  }
+
+  var GENRE_WORDS={}; Object.keys(GENRES).forEach(function(k){GENRE_WORDS[k]=1;});
+  function isGenre(s){return GENRE_WORDS[gkey(s)]===1;}
+
+  function handle(msg){
+    msg=(msg||'').trim(); if(!msg)return;
+    bubble(msg,'u'); input.value='';
+    var low=msg.toLowerCase(), tr=[], reply='', custom=null;
+
+    // pending "did you like it?"
+    if(prefs.pending){
+      var pend=prefs.pending;
+      if(['like','liked','yes','y','👍'].indexOf(low)>=0){
+        prefs.liked.push(pend);if(prefs.watched.indexOf(pend)<0)prefs.watched.push(pend);prefs.pending=null;
+        tr.push({t:'Answer to pending question = <b>LIKE "'+pend+'"</b>'});
+        tr.push({t:'Saved to profile; re-ran recommendations',brain:true});
+        var r=recommendForUser(prefs);
+        reply='👍 Glad you liked "'+pend+'"!'+(r.length?'\n\n🎯 More you might enjoy:\n'+num(r):'');
+        finish(reply,tr,custom);return;
+      }
+      if(['dislike','no','n','👎'].indexOf(low)>=0){
+        prefs.disliked.push(pend);prefs.pending=null;
+        tr.push({t:'Answer to pending question = <b>DISLIKE "'+pend+'"</b>'});
+        tr.push({t:'Will avoid its neighbours in future ranking',brain:true});
+        finish('👎 Noted — "'+pend+'" wasn\'t for you.',tr,custom);return;
+      }
+      if(['skip','meh'].indexOf(low)>=0){prefs.pending=null;
+        tr.push({t:'Skipped rating — stays marked watched only'});
+        finish('👌 Okay — "'+pend+'" stays watched (no rating).',tr,custom);return;}
+    }
+
+    // greetings / help
+    if(['hi','hello','hey','help','menu','start'].indexOf(low)>=0){
+      tr.push({t:'Matched <b>greeting</b> vocabulary → show help'});
+      finish('🎬 Hi! Tell me a movie you like (e.g. "like Inception"), a genre (e.g. Action), or tap "recommend".',tr);return;
+    }
+    if(low==='reset'||low==='clear'){
+      prefs={liked:[],disliked:[],watched:[],genres:[],pending:null};
+      tr.push({t:'Command <b>reset</b> → cleared this user\'s profile'});
+      finish('🧹 Cleared your profile. Tell me a movie you like to start again!',tr);return;
+    }
+    if(low==='profile'||low==='my list'){
+      tr.push({t:'Command <b>profile</b> → read saved JSON'});
+      if(!(prefs.liked.length||prefs.disliked.length||prefs.genres.length)){
+        finish('📭 Nothing yet! Tell me a movie you like, e.g. "like Inception".',tr);return;}
+      var tg=topGenres(prefs);
+      finish('📋 Your profile:\n👍 Likes: '+(prefs.liked.join(', ')||'-')+
+        '\n👎 Dislikes: '+(prefs.disliked.join(', ')||'-')+
+        (tg.length?'\n🎭 Top genres: '+tg.join(', '):'')+
+        (prefs.watched.length?'\n📺 Watched: '+prefs.watched.length+' movie(s)':''),tr);return;
+    }
+    if(['recommend','suggest','for me','what should i watch'].indexOf(low)>=0){
+      tr.push({t:'Command <b>recommend</b> → build personalized pool'});
+      if(!prefs.liked.length&&!prefs.genres.length){
+        tr.push({t:'Profile empty → cold start, nothing to learn from yet'});
+        finish('🤔 I don\'t know your taste yet! Tell me a movie you like first, e.g. "like Inception".',tr);return;}
+      var t2={}; var pool=personalizedPool(prefs,t2);
+      tr.push({t:(t2.usedCF?'Brain 2 <b>collaborative</b>: summed neighbours of your likes':'Brain 1 <b>content</b>: genre overlap (no CF signal yet)'),brain:true});
+      var tg2=topGenres(prefs); if(tg2.length)tr.push({t:'Blended your genre taste: <b>'+tg2.join(', ')+'</b>'});
+      tr.push({t:'Removed movies you\'ve already seen → top 5'});
+      finish('🎯 Recommended for you'+(tg2.length?' — you seem to love '+tg2.join(', '):'')+':\n'+num(pool.slice(0,5)),tr);return;
+    }
+
+    // like / dislike / watched prefixes
+    var mLike=/^(i really like |i like |i love |like |love |add |fav )/.exec(low);
+    var mDis=/^(i don't like |i dont like |i dislike |dislike |i hate |hate )/.exec(low);
+    var mWatch=/^(i have watched |i've watched |i watched |i've seen |i have seen |watched |seen )/.exec(low);
+
+    if(mDis){var q=msg.slice(mDis[1].length);var h=lookupTitle(q);
+      if(!h){finish('😅 I couldn\'t find "'+q+'". Try another title.',[{t:'Parsed <b>DISLIKE</b> but title not in database'}]);return;}
+      if(prefs.liked.indexOf(h.title)>=0)prefs.liked.splice(prefs.liked.indexOf(h.title),1);
+      prefs.disliked.push(h.title);if(prefs.watched.indexOf(h.title)<0)prefs.watched.push(h.title);
+      tr.push({t:'Parsed intent: <b>DISLIKE "'+h.title+'"</b>'});
+      tr.push({t:'Its neighbours will be pushed <b>down</b> in future ranking',brain:true});
+      finish('👎 Noted — you don\'t like "'+h.title+'". I\'ll avoid similar picks.',tr);return;
+    }
+    if(mLike){var q1=msg.slice(mLike[1].length);var h1=lookupTitle(q1);
+      if(!h1){finish('😅 I couldn\'t find "'+q1+'". Try another title.',[{t:'Parsed <b>LIKE</b> but title not in database'}]);return;}
+      addLike(h1.title);
+      tr.push({t:'Parsed intent: <b>LIKE "'+h1.title+'"</b>'+(h1.corrected?' (typo-corrected)':'')});
+      var t3={};var pool3=personalizedPool(prefs,t3);
+      tr.push({t:(t3.usedCF?'Brain 2 <b>collaborative</b>: neighbours of your '+prefs.liked.length+' liked movie(s)':'Brain 1 <b>content</b> fallback'),brain:true});
+      var tg3=topGenres(prefs);if(tg3.length)tr.push({t:'Your taste so far: <b>'+tg3.join(', ')+'</b>'});
+      var r3=pool3.slice(0,5);
+      finish('👍 Got it — you like "'+h1.title+'".'+(r3.length?'\n\n🎯 You might also enjoy:\n'+num(r3):' Tell me one more!'),tr);return;
+    }
+    if(mWatch){var q2=msg.slice(mWatch[1].length);var h2=lookupTitle(q2);
+      if(!h2){finish('😅 I couldn\'t find "'+q2+'". Try another title.',[{t:'Parsed <b>WATCHED</b> but title not in database'}]);return;}
+      if(prefs.watched.indexOf(h2.title)<0)prefs.watched.push(h2.title); prefs.pending=h2.title;
+      tr.push({t:'Marked <b>"'+h2.title+'" watched</b> → never recommend again'});
+      tr.push({t:'Set a <b>pending</b> question to learn if you liked it'});
+      custom=[["👍 Liked it","like "+h2.title],["👎 Not for me","dislike "+h2.title],["⏭️ Skip","skip"]];
+      finish('📺 Got it — "'+h2.title+'" marked as watched.\nDid you like it?',tr,custom);return;
+    }
+
+    // genre?
+    if(isGenre(msg)){
+      var gname=GENRES[gkey(msg)]; if(prefs.genres.indexOf(gname)<0)prefs.genres.push(gname);
+      tr.push({t:'Recognised <b>genre</b>: '+gname+' → saved to your profile'});
+      var seen=seenSet(prefs);
+      var picks=personalizedPool(prefs,{}).filter(function(t){return genresOf(t).map(gkey).indexOf(gkey(gname))>=0;});
+      var personalized=prefs.liked.length&&picks.length;
+      if(picks.length<5){recommendByGenres([gkey(gname)],seen).forEach(function(t){if(picks.indexOf(t)<0)picks.push(t);});}
+      tr.push({t:(personalized?'Filtered <b>your personalized pool</b> to '+gname:'No profile yet → <b>popular '+gname+'</b> picks'),brain:!!personalized});
+      finish((personalized?'🎯 '+gname+' picks for you:':'🎬 Popular '+gname+' movies:')+'\n'+num(picks.slice(0,5)),tr);return;
+    }
+
+    // movie title (implicit like)
+    var hit=lookupTitle(msg);
+    if(hit){
+      addLike(hit.title);
+      tr.push({t:'Not a command → treated as an <b>implicit LIKE "'+hit.title+'"</b>'+(hit.corrected?' (typo-corrected)':'')});
+      var t4={};var pool4=personalizedPool(prefs,t4);
+      tr.push({t:(t4.usedCF?'Brain 2 <b>collaborative</b> + your profile':'Brain 1 <b>content</b> similarity'),brain:true});
+      var tg4=topGenres(prefs);if(tg4.length)tr.push({t:'You seem to love <b>'+tg4.join(', ')+'</b>'});
+      var r4=pool4.slice(0,5);
+      finish('👍 Added "'+hit.title+'" to your likes.\n🎯 Based on your taste'+(tg4.length?' ('+tg4.join(', ')+')':'')+':\n'+
+        (r4.length?num(r4):'Tell me one more movie you like!'),tr);return;
+    }
+
+    tr.push({t:'Did not match a command, movie, or genre → show guidance'});
+    finish('🤔 I didn\'t get that. Try "like Inception", a genre like Action, or "recommend".',tr);
+  }
+
+  function addLike(t){
+    var i=prefs.disliked.indexOf(t);if(i>=0)prefs.disliked.splice(i,1);
+    if(prefs.liked.indexOf(t)<0)prefs.liked.push(t);
+    if(prefs.watched.indexOf(t)<0)prefs.watched.push(t);
+    if(prefs.pending===t)prefs.pending=null;
+  }
+  function finish(reply,tr,custom){
+    setTimeout(function(){bubble(reply,'b');renderTrace(tr);setQR(custom||DEFAULT_QR);},180);
+  }
+
+  send.addEventListener('click',function(){handle(input.value);});
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')handle(input.value);});
+
+  // greeting
+  bubble('🎬 Hi! I learn what you like and suggest films. Try "like Inception", a genre like Action, or tap a button below.','b');
+  setQR(DEFAULT_QR);
+})();
+
+/* ============================================================ REQUEST TRACER (05.1) */
+(function(){
+  var stack=document.getElementById('stack');
+  var detail=document.getElementById('frameDetail');
+  if(!stack||!detail||!window.HLPY) return;
+
+  var FRAMES=[
+    { fn:"webhook()", file:"app.py", depth:0,
+      recv:"an HTTPS POST from LINE + the X-Line-Signature header",
+      ret:"the string OK (HTTP 200), sent back to LINE right away",
+      code:`@app.route("/webhook", methods=["POST"])
+def webhook():
+    signature = request.headers.get("X-Line-Signature", "")
+    body = request.get_data(as_text=True)
+    try:
+        handler.handle(body, signature)   # verify + dispatch
+    except InvalidSignatureError:
+        abort(400)                         # not really from LINE -> reject
+    return "OK"`,
+      does:`Flask's front door. It grabs the raw request body and LINE's signature, and hands both to the SDK — it does <b>not</b> read the message text itself. Replying fast matters: LINE expects an answer within a few seconds, which is exactly why the models are pre-loaded at startup instead of per request.` },
+
+    { fn:"handler.handle()", file:"line-bot-sdk", depth:1,
+      recv:"the body + signature from webhook()",
+      ret:"nothing — it CALLS your registered handler for the event",
+      code:`# inside the LINE SDK:
+#  1. recompute the signature from your CHANNEL_SECRET
+#  2. compare it to X-Line-Signature   (blocks forgeries)
+#  3. parse the JSON body into event objects
+#  4. call the function you registered for each event`,
+      does:`Security and routing, done for us. If the signature does not match it raises <code>InvalidSignatureError</code> and we <code>abort(400)</code>. Otherwise it turns JSON into a <code>MessageEvent</code> and calls the function we decorated with <code>@handler.add(MessageEvent, message=TextMessage)</code>.` },
+
+    { fn:"handle_message(event)", file:"app.py", depth:1,
+      recv:"a parsed MessageEvent (has .source.user_id, .message.text, .reply_token)",
+      ret:"nothing — it SENDS the reply via the LINE API",
+      code:`@handler.add(MessageEvent, message=TextMessage)
+def handle_message(event):
+    user_id = getattr(event.source, "user_id", None) or "anonymous"
+    result = build_reply(user_id, event.message.text)   # all the logic
+    if isinstance(result, tuple):       # plain text, or (text, buttons)?
+        text, quick_reply = result
+    else:
+        text, quick_reply = result, QUICK_REPLY
+    line_bot_api.reply_message(event.reply_token,
+        TextSendMessage(text=text, quick_reply=quick_reply))`,
+      does:`The bridge between LINE and our brain. It pulls out <b>who</b> sent <b>what</b>, asks <code>build_reply</code> for the answer, then ships it back using the one-time <code>reply_token</code>. Note <code>build_reply</code> may return plain text OR a (text, buttons) tuple — the "watched" prompt needs custom buttons — so both shapes are normalised here.` },
+
+    { fn:'build_reply(uid, "Inception")', file:"app.py", depth:2,
+      recv:"the user id and their raw text",
+      ret:"a reply string (or a (text, buttons) tuple)",
+      code:`def build_reply(user_id, user_msg):
+    low = user_msg.strip().lower()
+    if prefs["pending"]:      ...   # 1. answering "did you like it?"
+    if low in GREETINGS:      ...   # 2. hi / help / menu
+    if low in RECOMMEND_CMDS: ...   # 3. recommend / suggest
+    #   ... reset, profile ...
+    if match(DISLIKE_PREFIXES): ... # 4. "dislike X"  (before like!)
+    if match(LIKE_PREFIXES):    ... # 5. "like X"
+    if match_watched(text):     ... # 6. "watched X"
+    # 7. no command -> genre? movie?  "Inception" is a movie`,
+      does:`The router, and the heart of the bot. It checks the most specific things first and the vaguest last. Order matters: <code>pending</code> is checked before everything (a bare "yes" means the answer to our question, not a search), and <code>dislike</code> before <code>like</code>. "Inception" matches no command and no genre, so it falls through to the final branch: treat a bare title as an implicit LIKE.` },
+
+    { fn:'lookup_title("Inception")', file:"recommender.py", depth:3,
+      recv:"a raw title string, possibly misspelled",
+      ret:"{index, title, corrected} or None",
+      code:`def lookup_title(query, cutoff=0.72):
+    q = query.strip().lower()
+    if exact_match(q):                       # 1. exact, case-insensitive
+        return {"title": t, "corrected": False}
+    close = difflib.get_close_matches(       # 2. fuzzy fallback
+        q, titles_lower, n=1, cutoff=cutoff)
+    return {"title": t, "corrected": True} if close else None`,
+      does:`Turns messy human text into a real movie. Exact match first (fast and certain); if that fails, <code>difflib</code> finds the closest title by string similarity, so "intersteller" resolves to "Interstellar". Returning <code>corrected: True</code> lets the bot say "did you mean…".` },
+
+    { fn:'add_like(uid, "Inception")', file:"preferences.py", depth:3, brain:true,
+      recv:"the user id + a real movie title",
+      ret:"the updated profile (also saved to user_data/&lt;id&gt;.json)",
+      code:`def add_like(user_id, title):
+    data = get(user_id)                  # read this user's JSON
+    if title in data["disliked"]:
+        data["disliked"].remove(title)   # a like cancels an old dislike
+    _add(data["liked"],   title)
+    _add(data["watched"], title)         # liking implies you watched it
+    if data.get("pending") == title:
+        data["pending"] = None           # answers a pending "did you like it?"
+    _save(user_id, data)                 # write back to disk`,
+      does:`This single call <b>is</b> the "AI learning". Every message that names a movie updates <i>this user's</i> private profile. Because the profile is per-user and drives ranking, two people who both send "Inception" diverge from here on. Notice the guards: mark it watched (never re-recommend), and clear any pending question.` },
+
+    { fn:"recommend_for_user(uid)", file:"app.py", depth:3,
+      recv:"the user id",
+      ret:"(top-5 titles or None, the profile)",
+      code:`def recommend_for_user(user_id, n=5):
+    prefs = preferences.get(user_id)     # fresh, just-updated profile
+    pool  = personalized_pool(prefs)     # ranked candidates
+    return (pool[:n] or None), prefs`,
+      does:`A thin wrapper: reload the (now updated) profile, ask <code>personalized_pool</code> for a ranked list, and take the top 5. Returning <code>None</code> when the pool is empty lets the caller show a friendly "tell me a movie first" instead of a blank list.` },
+
+    { fn:"personalized_pool(prefs)", file:"app.py", depth:4,
+      recv:"the full profile dict",
+      ret:"a ranked list of candidate titles (already excluding seen)",
+      code:`def personalized_pool(prefs, pool_n=60):
+    movie_driven = _blended_cf(prefs, pool_n)   # from movies you liked
+    if not prefs["genres"]:
+        return movie_driven                     # our case: no typed genres
+    genre_driven = recommend_by_genres(prefs["genres"])
+    out, i = [], 0                             # interleave the two lists so
+    while i < max(len(movie_driven), len(genre_driven)):
+        if i < len(movie_driven): out.append(movie_driven[i])
+        if i < len(genre_driven): out.append(genre_driven[i])
+        i += 1
+    return out`,
+      does:`Combines two candidate sources. <code>movie_driven</code> comes from your liked movies via collaborative filtering. If you have ALSO typed genres, we interleave popular-in-that-genre picks so a typed genre truly appears (not just re-ranks the same pool). For "Inception" alone, <code>genres</code> is empty, so we simply return <code>movie_driven</code>.` },
+
+    { fn:"rank_scored(neighbors, liked, disliked)", file:"collaborative.py", depth:5, brain:true,
+      recv:"the neighbours table + your liked/disliked title lists",
+      ret:"[(title, score), ...] highest score first",
+      code:`scores = {}
+for title in liked:                       # every movie you liked...
+    for neighbor, sim in neighbors[title]:
+        scores[neighbor] += sim           # ...its crowd-neighbours vote
+for title in disliked:
+    for neighbor, sim in neighbors[title]:
+        scores[neighbor] -= sim           # dislikes vote the other way
+drop_seen(scores, liked, disliked)        # never re-recommend
+ranked = sorted(scores, by=score, desc=True)`,
+      does:`The collaborative brain. It looks up each liked movie in <code>cf_model.pkl</code>, adds up the similarity votes, subtracts votes coming from your dislikes, removes anything you've already rated, and sorts. <code>_blended_cf</code> then nudges this by <code>score/max + 0.3·genre_bonus</code> so your favourite genres rise. It's a PURE function (the table is an argument) — which is exactly why <code>evaluate.py</code> can reuse it.` },
+
+    { fn:"reply bubbles back up", file:"app.py", depth:0, ret_frame:true,
+      recv:"the top-5 list, returning up the call stack",
+      ret:"the finished text, sent to the user's phone",
+      code:`# back in build_reply: format and return the answer
+tg = top_genres(prefs)          # e.g. ["Sci-Fi", "Action"]
+return f"Added to your likes. Based on your taste ({tg}):" + _numbered(recs)
+
+# handle_message then sends it, with the Quick-Reply buttons attached.`,
+      does:`Return values bubble back up: <code>rank_scored → _blended_cf → personalized_pool → recommend_for_user → build_reply</code>, which formats a friendly numbered message (plus a "you seem to love…" line) and hands it to <code>handle_message</code>, which sends it. Total round-trip: well under a second — nothing was trained during the request, only looked up.` },
+  ];
+
+  var cur=0;
+  function render(idx){
+    cur=idx;
+    var f=FRAMES[idx];
+    var tag = f.brain ? ' · 🧠 learning / ML' : (f.ret_frame ? ' · ↩ return path' : '');
+    detail.innerHTML =
+      '<div class="fd-badge">Frame '+(idx+1)+' of '+FRAMES.length+tag+'</div>'+
+      '<div class="fd-sig"><b>'+f.file+'</b> :: <span class="fd-fn">'+f.fn+'</span></div>'+
+      '<div class="fd-io"><span class="lab">RECEIVES</span><span>'+f.recv+'</span></div>'+
+      '<pre class="code-py fd-code"></pre>'+
+      '<div class="fd-io"><span class="lab">RETURNS</span><span>'+f.ret+'</span></div>'+
+      '<div class="fd-does"><h5>What it does</h5><p>'+f.does+'</p></div>'+
+      '<div class="tnav"><button data-d="-1">← Prev</button>'+
+      '<button data-d="1">Next →</button></div>';
+    detail.querySelector('.fd-code').innerHTML = window.HLPY(f.code);
+    detail.querySelector('[data-d="-1"]').disabled = idx===0;
+    detail.querySelector('[data-d="1"]').disabled = idx===FRAMES.length-1;
+    detail.querySelectorAll('.tnav button').forEach(function(b){
+      b.addEventListener('click',function(){ render(cur + (+b.getAttribute('data-d'))); });
+    });
+    [].forEach.call(stack.querySelectorAll('.sframe'),function(c,i){c.classList.toggle('on',i===idx);});
+  }
+
+  FRAMES.forEach(function(f,i){
+    var row=document.createElement('button');
+    row.className='sframe'+(f.brain?' brain':'')+(f.ret_frame?' ret':'');
+    row.style.paddingLeft=(12+f.depth*17)+'px';
+    row.innerHTML='<span class="si">'+(i+1)+'</span>'+
+      '<span class="sfn">'+f.fn+'</span>'+
+      '<span class="sfile">'+f.file+'</span>';
+    row.addEventListener('click',function(){render(i);});
+    stack.appendChild(row);
+  });
+  render(0);
+})();
+</script>
+
+</body>
+</html>
